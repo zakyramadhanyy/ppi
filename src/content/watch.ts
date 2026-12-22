@@ -7,7 +7,10 @@ export interface Scene {
   label: string;
   /** The line is set in two pieces so the layout can place them apart. */
   lead: string;
+  /** Set in italic. */
   rest: string;
+  /** At most one supporting sentence, 16 words or fewer. */
+  support?: string;
   /** Position on the master timeline, in screens of scroll. */
   start: number;
   /** Where the navigation lands: the calm moment of the scene. */
@@ -38,9 +41,9 @@ export const watch = {
 export const SCREENS = 39;
 
 export const scenes: readonly Scene[] = [
-  { id: "opening", label: "Origin", lead: "Time,", rest: "composed.", start: 0, rest_at: 0, alt: "The watch from the front" },
+  { id: "opening", label: "Origin", lead: "Made to", rest: "outlast the moment.", support: "One watch, seen slowly, from the outside in.", start: 0, rest_at: 0, alt: "The watch from the front" },
   { id: "dial", label: "Dial", lead: "Read", rest: "in silence.", start: 4.8, rest_at: 6.2, alt: "The blue dial, close" },
-  { id: "case", label: "Case", lead: "Drawn", rest: "to the tenth.", start: 12, rest_at: 14.6, alt: "The case, turned to the side" },
+  { id: "case", label: "Case", lead: "Shaped by", rest: "restraint.", support: "Straight edges, brushed surfaces, and nothing that asks for attention.", start: 12, rest_at: 14.6, alt: "The case, turned to the side" },
   { id: "movement", label: "Movement", lead: "The part", rest: "no one sees.", start: 19.6, rest_at: 21.9, alt: "The watch taken apart along one axis" },
   { id: "wrist", label: "Strap", lead: "At home on the", rest: "wrist.", start: 29.3, rest_at: 31.3, alt: "The strap and buckle" },
   { id: "closing", label: "Yours", lead: "Yours", rest: "to wind.", start: 36, rest_at: 39, alt: "The complete watch" },

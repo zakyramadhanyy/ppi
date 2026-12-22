@@ -9,10 +9,7 @@ export class Interface {
   private readonly card = [...document.querySelectorAll<HTMLElement>(".card")];
   private readonly mark = need(".wordmark");
   private readonly caseWord = need("[data-scene=case] .rest");
-  private readonly caseLead = need("[data-scene=case] .lead");
   private markSmall = 0.1;
-  private wordInset = 0;
-  private wordSmall = 0.13;
   private readonly wristWord = need("[data-scene=wrist] .rest");
   private readonly glass = need(".glass");
   private readonly bar = need(".bar");
@@ -34,9 +31,6 @@ export class Interface {
 
   resize() {
     this.markSmall = (1.25 * parseFloat(getComputedStyle(this.root).fontSize)) / parseFloat(getComputedStyle(this.mark).fontSize);
-    this.wordSmall = Math.max(0.13, 21 / parseFloat(getComputedStyle(this.caseWord).fontSize));
-    // Distance the giant line travels so that, once small, it aligns with the page edge
-    this.wordInset = this.caseLead.getBoundingClientRect().left - (window.innerWidth - this.caseWord.offsetWidth) / 2;
   }
 
   update(view: View, progress: number) {
@@ -46,11 +40,8 @@ export class Interface {
     const mix = (a: number, b: number, k: number) => a + (b - a) * k;
     this.frameWidth = mix(Math.min(view.frameW * unit, w * 0.84), w, view.full);
     this.frameHeight = mix(view.frameH * unit, h, view.full);
-    const shrink = 1 - view.wordS;
-    const scale = mix(this.wordSmall, 1, view.wordS);
 
     // Page-wide values: only the few that many elements share.
-    this.set(this.root, "--light", view.light.toFixed(4));
     this.set(this.bar, "--mark", mix(1, this.markSmall, view.mark).toFixed(5));
     this.set(this.glow, "--gx", `${view.glowX.toFixed(1)}%`);
     this.set(this.glow, "--gy", `${view.glowY.toFixed(1)}%`);
@@ -58,15 +49,11 @@ export class Interface {
     this.set(this.edge, "opacity", view.edge.toFixed(3));
     this.set(this.progress, "--p", progress.toFixed(5));
 
-    // Once small, both pieces of the case line rest at the left, or above the frame on a phone.
-    const above = w < h ? this.frameHeight / 2 : 0.106 * w - 24;
-    const x = view.wordX * 1.08 * w + shrink * this.wordInset;
-    const y = -shrink * (above + 24);
-    this.set(this.caseWord, "transform", `translate(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${y.toFixed(1)}px)) scale(${scale.toFixed(4)})`);
+    // The word comes from the right, passes behind the watch and rests at the left, clear of it.
+    this.set(this.caseWord, "transform", `translateX(${(view.wordX * 1.08 * w).toFixed(1)}px)`);
     this.set(this.caseWord, "opacity", view.wordFade.toFixed(3));
     this.set(this.caseWord, "visibility", view.wordX < 1 && view.wordFade > 0 ? "visible" : "hidden");
     this.set(this.caseWord, "--glow", view.wordGlow.toFixed(3));
-    this.set(this.caseLead, "transform", `translateY(${(-shrink * (w < h ? above + 70 - Math.max(0.096 * w, 58) : 0.054 * w)).toFixed(1)}px)`);
     this.set(this.wristWord, "transform", `translate(-50%, calc(-54% + ${view.wristY.toFixed(2)}vh))`);
     this.set(this.wristWord, "--glow", view.wristGlow.toFixed(3));
 

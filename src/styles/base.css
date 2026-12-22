@@ -7,7 +7,7 @@
 }
 
 html {
-  background: var(--ink);
+  background: var(--espresso);
   color: var(--ivory);
   font: 400 var(--text-body) / 1.5 var(--font-text);
   -webkit-font-smoothing: antialiased;
@@ -31,7 +31,7 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--rose-gold);
+  outline: 2px solid var(--copper);
   outline-offset: 6px;
   border-radius: 2px;
 }
@@ -95,7 +95,7 @@ button {
   gap: var(--gap-m);
   min-height: 100svh;
   padding: 6rem var(--edge) var(--gap-l);
-  background: radial-gradient(75% 95% at 0% 100%, var(--bordeaux-glow) 0%, var(--bordeaux) 28%, #1b0a0f 72%, var(--ink) 100%);
+  background: radial-gradient(75% 95% at 0% 100%, var(--bronze) 0%, var(--umber) 60%, var(--espresso) 100%);
 }
 
 .still {
@@ -113,15 +113,39 @@ button {
 }
 
 .label {
-  color: var(--rose-gold);
+  color: var(--copper);
   font-size: var(--text-label);
   margin-bottom: var(--gap-s);
 }
 
 .line {
   font: 400 var(--text-display) / 1 var(--font-display);
+  font-variation-settings: "opsz" 48;
   letter-spacing: -0.01em;
   text-wrap: balance;
+}
+
+.rest {
+  font-style: italic;
+}
+
+.support {
+  max-width: 34ch;
+  margin-top: var(--gap-m);
+  text-wrap: pretty;
+}
+
+[data-scene="opening"] {
+  background: radial-gradient(45% 60% at 71% 50%, var(--bronze), transparent), var(--espresso);
+}
+
+[data-scene="case"] {
+  background: linear-gradient(115deg, var(--ivory), var(--sand));
+  color: var(--espresso);
+}
+
+[data-scene="case"] .label {
+  color: var(--bronze);
 }
 
 .window {
@@ -152,15 +176,14 @@ button {
 
 .action {
   padding: 0.85rem 2rem;
-  border: 1px solid var(--rose-gold);
-  border-radius: 99px;
+  border: 1px solid var(--copper);
   font-size: var(--text-label);
   transition: background-color 0.5s var(--ease-calm), color 0.5s var(--ease-calm);
 }
 
 .action:hover {
-  background: var(--rose-gold);
-  color: var(--ink);
+  background: var(--copper);
+  color: var(--espresso);
 }
 
 .note {
@@ -181,5 +204,16 @@ button {
   }
   .bar nav {
     gap: 1.1rem;
+  }
+}
+
+/* The plain page has dark and light scenes under one fixed menu. */
+html:not(.live) .bar {
+  background: var(--espresso);
+}
+
+@media (max-width: 760px) {
+  [data-scene="opening"] {
+    background: radial-gradient(90% 45% at 50% 35%, var(--bronze), transparent), var(--espresso);
   }
 }

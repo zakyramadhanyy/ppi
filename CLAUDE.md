@@ -312,4 +312,6 @@ gsap.ticker.lagSmoothing(0);
 
 **Cahaya mengikuti kemiringan HP (23 Desember 2026):** `src/scripts/tilt.ts` membaca arah gravitasi dari sensor dan mengisi `Pointer` yang sama dengan kursor; kilau lari ke sisi yang terangkat, seperti gelembung waterpas. Posisi netral mengikuti cara HP dipegang. Sensor hanya terbuka di halaman https. Tombol "Tilt for light" (`watch.tilt`) hanya muncul bila sensor diam dan browser menyediakan permintaan izin (iPhone). `tools/phone/serve.py` kini juga melayani https di port 4324 dengan sertifikat buatan sendiri di `build/phone-certificate/`.
 
+**Restyle moodboard (23 Desember 2026, branch `moodboard-restyle`):** hanya latar, teks, dan UI; 3D dikunci. Warna dan font di brief (espresso, umber, bronze, copper, sand, ivory; Bodoni Moda + Hanken Grotesk) menggantikan bagian 8. Adegan 1 dan 3 selesai dan menunggu penilaian; adegan 2, 4, 5, 6, navigasi, dan footer belum. Latar dan teks kecil mengikuti scroll lewat `src/scripts/backdrop.ts`, bukan lewat timeline adegan. `public/stills` kini tanpa latar (`tools/capture_clear.py`). Pembuktian jam tidak berubah: `build/restyle/shoot.py` dan `compare.py`.
+
 Perintah: `npm run dev` (kembangkan), `npm run build`, `npm run preview`, `npm test`, `tools/build_assets.sh` (bangun ulang model).

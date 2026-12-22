@@ -1,5 +1,6 @@
 ---
-import "@fontsource/marcellus/latin-400.css";
+import "@fontsource-variable/bodoni-moda/opsz.css";
+import "@fontsource-variable/bodoni-moda/opsz-italic.css";
 import "@fontsource-variable/hanken-grotesk/index.css";
 import "../styles/tokens.css";
 import "../styles/base.css";
@@ -16,7 +17,7 @@ import { layers, parts, SCREENS, watch } from "../content/watch";
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#160709" />
+    <meta name="theme-color" content="#0E0D0B" />
     <meta name="description" content={watch.description} />
     <meta name="robots" content="noindex" />
     <title>{`${watch.brand} ${watch.model}`}</title>
@@ -36,7 +37,7 @@ import { layers, parts, SCREENS, watch } from "../content/watch";
   </head>
   <body>
     <Header />
-    <div class="ground" aria-hidden="true"><i class="glow"></i><i class="paper"></i></div>
+    <div class="ground" aria-hidden="true"><i class="glow"></i><i class="halo"></i><i class="paper"></i></div>
     <main style={`--screens: ${SCREENS}`}>
       <div class="hero-model" aria-hidden="true">{watch.model}</div>
       <Scene id="opening" level="h1" />

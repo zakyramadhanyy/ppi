@@ -1,15 +1,14 @@
 :root {
   /* Color */
-  --bordeaux: #3d0c18;
-  --bordeaux-glow: #5a1424;
-  --graphite: #241417;
-  --ink: #160709;
-  --porcelain: #ffffff;
-  --ivory: #f6ece6;
-  --rose-gold: #e9bba6;
+  --espresso: #0e0d0b;
+  --umber: #1d1815;
+  --bronze: #492b20;
+  --copper: #c98f6b;
+  --sand: #d5c0a8;
+  --ivory: #faf0dc;
 
   /* Type: four sizes only */
-  --font-display: "Marcellus", serif;
+  --font-display: "Bodoni Moda Variable", "Bodoni 72", Didot, serif;
   --font-text: "Hanken Grotesk Variable", sans-serif;
   --text-display: clamp(3rem, 6.7vw, 6.5rem);
   --text-title: 1.25rem;

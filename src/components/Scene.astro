@@ -17,6 +17,7 @@ const scene = scenes.find((s) => s.id === id)!;
       <span class="lead" aria-hidden="true" data-text={scene.lead}>{scene.lead}</span>{" "}
       <span class="rest" aria-hidden="true" data-text={scene.rest}>{scene.rest}</span>
     </Heading>
+    {scene.support && <p class="support">{scene.support}</p>}
     <slot />
   </div>
   <slot name="overlay" />

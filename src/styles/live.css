@@ -1,7 +1,9 @@
 /* The animated page: one fixed stage, text layered behind and in front of the watch. */
 .live {
-  --light: 1;
-  --fg: color-mix(in srgb, var(--ink) calc(var(--light) * 100%), var(--ivory));
+  --light: 0;
+  --ink-share: 0;
+  --fg: color-mix(in srgb, var(--espresso) calc(var(--ink-share) * 100%), var(--ivory));
+  --accent: color-mix(in srgb, var(--bronze) calc(var(--ink-share) * 100%), var(--copper));
   --unit: min(100vh, 125vw);
 }
 
@@ -49,7 +51,7 @@
 
 .live .ground {
   z-index: 0;
-  background: var(--ink);
+  background: var(--espresso);
 }
 
 .live .ground i {
@@ -58,11 +60,18 @@
 }
 
 .live .ground .glow {
-  background: radial-gradient(75% 95% at var(--gx, 0%) var(--gy, 100%), var(--bordeaux-glow) 0%, var(--bordeaux) 28%, #1b0a0f 72%, var(--ink) 100%);
+  background: radial-gradient(75% 95% at var(--gx, 0%) var(--gy, 100%), var(--bronze) 0%, var(--umber) 60%, var(--espresso) 100%);
+  opacity: var(--corner, 0);
+}
+
+/* Warm light on the wall behind the watch */
+.live .ground .halo {
+  background: radial-gradient(calc(var(--unit) * 0.95) calc(var(--unit) * 0.75) at 50% 50%, #6b4230 0%, var(--bronze) 32%, rgb(73 43 32 / 0.35) 66%, transparent 100%);
+  opacity: var(--halo, 1);
 }
 
 .live .ground .paper {
-  background: radial-gradient(90% 110% at 30% 20%, #fff 0%, #f3ebe6 55%, #dccfc9 100%);
+  background: linear-gradient(115deg, var(--ivory) 8%, #ead9c2 52%, var(--sand) 92%);
   opacity: var(--light);
 }
 
@@ -74,14 +83,14 @@
   z-index: 5;
   overflow: visible;
   fill: none;
-  stroke: var(--rose-gold);
+  stroke: var(--accent);
   stroke-width: 1px;
 }
 
 .live .edge {
   z-index: 5;
   opacity: 0;
-  box-shadow: inset 0 0 5vw rgb(233 187 166 / 0.42), inset 0 0 17vw rgb(120 22 46 / 0.8), inset 0 0 1vw rgb(255 226 211 / 0.7);
+  box-shadow: inset 0 0 5vw rgb(201 143 107 / 0.42), inset 0 0 17vw rgb(73 43 32 / 0.8), inset 0 0 1vw rgb(250 240 220 / 0.7);
 }
 
 .live .edge {
@@ -93,8 +102,10 @@
   position: fixed;
   top: 1.35rem;
   left: var(--edge);
-  font-size: 12.2vw;
+  font-size: calc((50vw - var(--unit) * 0.175 - var(--edge)) / 3.7);
   line-height: 0.8;
+  /* The same letters are shown giant and small, so the hairlines keep some weight. */
+  font-variation-settings: "opsz" 30;
   letter-spacing: -0.02em;
   transform-origin: 0 0;
   transform: scale(var(--mark, 1));
@@ -110,7 +121,7 @@
   z-index: -1;
   inset: 0 0 auto;
   height: 9rem;
-  background: linear-gradient(rgb(22 7 9 / 0.86), rgb(22 7 9 / 0.6) 45%, transparent);
+  background: linear-gradient(rgb(14 13 11 / 0.86), rgb(14 13 11 / 0.6) 45%, transparent);
   opacity: var(--veil, 0);
   pointer-events: none;
 }
@@ -127,39 +138,81 @@
 /* Shared text placement */
 .live .label,
 .live .lead,
-.live .rest {
+.live .rest,
+.live .support {
   position: fixed;
   z-index: 6;
   margin: 0;
   white-space: nowrap;
 }
 
-.live .label {
+.live :is(.label, .support) {
   visibility: hidden;
 }
 
-.live [data-scene="opening"] .label,
+.live .label {
+  color: var(--accent);
+}
+
+.live .support {
+  white-space: normal;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+/* Titles stand in the room the watch leaves free; where it swings wide, it passes in front of them. */
+.live :is([data-scene="opening"], [data-scene="case"]) {
+  --title: max(1.9rem, calc((50vw - var(--unit) * 0.345 - var(--edge)) / 5));
+}
+
+.live :is([data-scene="opening"], [data-scene="case"]) :is(.label, .lead, .rest, .support) {
+  z-index: 2;
+}
+
+.live :is([data-scene="opening"], [data-scene="case"]) :is(.lead, .rest) {
+  font-size: var(--title);
+  /* Room for descenders: the rising line is cut at its own box. */
+  line-height: 1.4;
+}
+
 .live [data-scene="closing"] .label,
-.live [data-scene="case"] .label,
 .live [data-scene="wrist"] .label {
   display: none;
 }
 
-/* 1 Opening: the words stand on both sides of the turning watch */
-.live [data-scene="opening"] .lead {
-  left: 7vw;
-  top: 50%;
-  translate: 0 -50%;
+/* 1 Opening: the line runs from the top left to the bottom right, around the turning watch */
+.live [data-scene="opening"] .label,
+.live [data-scene="case"] .label {
+  left: var(--edge);
+  top: 12.5vh;
+}
+
+.live [data-scene="opening"] .lead,
+.live [data-scene="case"] .lead {
+  left: var(--edge);
+  top: calc(16vh - var(--title) * 0.14);
 }
 
 .live [data-scene="opening"] .rest {
-  right: 7vw;
-  top: 50%;
-  translate: 0 -50%;
+  right: var(--edge);
+  bottom: 6vh;
+  width: 5.7em;
+  /* Breaks after the first word, which leaves the watch more room. */
+  text-indent: 2em;
+  line-height: 1.1;
+  text-align: right;
+  white-space: normal;
 }
 
-.live [data-scene="opening"] :is(.lead, .rest) {
-  font-size: clamp(2rem, 4.6vw, 5rem);
+.live [data-scene="opening"] .rest * {
+  text-indent: 0;
+}
+
+.live [data-scene="opening"] .support,
+.live [data-scene="case"] .support {
+  left: var(--edge);
+  bottom: 7vh;
+  max-width: min(17rem, 19vw);
 }
 
 /* 2 Dial: centred title above the watch */
@@ -190,7 +243,7 @@
   bottom: 1.6rem;
   padding: 0.45rem 0.9rem;
   border-radius: 99px;
-  background: rgb(22 7 9 / 0.78);
+  background: rgb(14 13 11 / 0.78);
   font-variant-numeric: tabular-nums;
 }
 
@@ -202,17 +255,21 @@
 }
 
 .almanac span {
-  color: var(--rose-gold);
+  color: var(--copper);
 }
 
-/* 3 Case: one giant line passes behind the watch */
-.live [data-scene="case"] .lead {
+.live [data-scene="case"] {
+  /* Clear of the height measure beside the watch */
+  --title: max(1.9rem, calc((50vw - var(--unit) * 0.385 - var(--edge)) / 5));
+}
+
+/* 3 Case: the second line passes behind the watch and rests under the first */
+.live [data-scene="case"] .rest {
   left: var(--edge);
-  top: calc(50% - max(9.6vw, 58px));
-  font: 400 clamp(1.25rem, 2.2vw, 2.4rem) / 1 var(--font-display);
+  top: calc(16vh + var(--title) * 0.94);
+  will-change: transform;
 }
 
-.live [data-scene="case"] .rest,
 .live [data-scene="wrist"] .rest {
   z-index: 2;
   top: 50%;
@@ -221,11 +278,10 @@
 }
 
 .live [data-scene="case"] .rest {
-  font-size: 16.4vw;
-  will-change: transform;
+  color: color-mix(in srgb, #7a4630 calc(var(--glow, 0) * 100%), var(--fg));
 }
 
-.live :is([data-scene="case"], [data-scene="wrist"]) .rest::after {
+.live [data-scene="wrist"] .rest::after {
   content: attr(data-text);
   position: absolute;
   inset: 0;
@@ -296,7 +352,7 @@
   z-index: 6;
   inset: 0 auto 0 0;
   width: max(27vw, 19rem);
-  background: linear-gradient(200deg, rgb(120 30 52 / 0.28), rgb(60 12 24 / 0.5));
+  background: linear-gradient(200deg, rgb(73 43 32 / 0.3), rgb(29 24 21 / 0.6));
   backdrop-filter: blur(22px);
   visibility: hidden;
 }
@@ -316,7 +372,7 @@
   padding-top: 1.6rem;
   text-align: right;
   font-size: clamp(2rem, 3.4vw, 3.8rem);
-  background: repeating-linear-gradient(90deg, var(--rose-gold) 0 3px, transparent 3px 6px) 0 0 / 100% 1px no-repeat;
+  background: repeating-linear-gradient(90deg, var(--copper) 0 3px, transparent 3px 6px) 0 0 / 100% 1px no-repeat;
 }
 
 .live [data-scene="movement"] :is(.lead, .rest) {
@@ -398,16 +454,16 @@
 
 .live .views button {
   padding: 0.7rem 1.3rem;
-  border: 1px solid rgb(233 187 166 / 0.3);
+  border: 1px solid rgb(201 143 107 / 0.35);
   border-radius: 99px;
-  background: rgb(22 7 9 / 0.72);
+  background: rgb(14 13 11 / 0.72);
   font-size: var(--text-label);
   transition: border-color 0.5s var(--ease-calm), background-color 0.5s var(--ease-calm);
 }
 
 .live .views button[aria-pressed="true"] {
-  border-color: var(--rose-gold);
-  background: #3a1a20;
+  border-color: var(--copper);
+  background: var(--umber);
 }
 
 .live .enquire {
@@ -448,7 +504,6 @@
   min-height: 44px;
   padding: 0 1.2rem;
   border: 1px solid currentColor;
-  border-radius: 99px;
   font-size: var(--text-label);
   white-space: nowrap;
 }
@@ -494,18 +549,38 @@
 }
 
 @media (max-aspect-ratio: 1/1) {
+  .live .wordmark {
+    font-size: 12.2vw;
+  }
+  .live [data-scene="opening"] {
+    --title: min(13vw, 6.6vh);
+  }
+  .live [data-scene="opening"] .label {
+    top: 10.5vh;
+  }
   .live [data-scene="opening"] .lead {
-    left: var(--edge);
-    top: 17vh;
+    top: calc(13vh - var(--title) * 0.14);
   }
   .live [data-scene="opening"] .rest {
-    right: var(--edge);
-    top: auto;
-    bottom: 11vh;
-    translate: 0 0;
+    bottom: 12vh;
   }
-  .live [data-scene="opening"] :is(.lead, .rest) {
-    font-size: 13vw;
+  .live :is([data-scene="opening"], [data-scene="case"]) .support {
+    bottom: 4vh;
+    max-width: min(26rem, 100vw - 2 * var(--edge));
+  }
+  /* The room above the frame of close views */
+  .live [data-scene="case"] {
+    --head: calc((100vh - var(--unit) * 0.8) / 2);
+    --title: max(1.7rem, min(12.5vw, (var(--head) - 6.6rem) / 2.3));
+  }
+  .live [data-scene="case"] .label {
+    top: 4.6rem;
+  }
+  .live [data-scene="case"] .lead {
+    top: calc(6rem - var(--title) * 0.14);
+  }
+  .live [data-scene="case"] .rest {
+    top: calc(6rem + var(--title) * 0.94);
   }
   .live [data-scene="dial"] .line,
   .live [data-scene="closing"] .line {
@@ -538,5 +613,29 @@
   }
   .live .bar nav a:not(:last-child) {
     display: none;
+  }
+}
+
+/* Tablets held upright: one line above the frame */
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) {
+  .live [data-scene="opening"] .rest {
+    bottom: 4vh;
+  }
+  .live [data-scene="opening"] .support {
+    max-width: 14rem;
+  }
+  .live [data-scene="case"] {
+    --title: 2.6rem;
+  }
+  .live [data-scene="case"] :is(.lead, .rest) {
+    top: calc(var(--head) - 4.1rem);
+  }
+  .live [data-scene="case"] .rest {
+    left: calc(var(--edge) + 4.95em);
+  }
+  .live [data-scene="case"] .label {
+    top: calc(var(--head) - 2.4rem);
+    left: auto;
+    right: var(--edge);
   }
 }

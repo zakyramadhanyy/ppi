@@ -1,6 +1,7 @@
 import gsap from "gsap";
 import { moonPhases, SCREENS, scenes } from "../content/watch";
 import { Almanac } from "./almanac";
+import { Backdrop } from "./backdrop";
 import { Lines } from "./gl/lines";
 import { Stage } from "./gl/stage";
 import { Interface } from "./interface";
@@ -38,6 +39,7 @@ export async function start(rest: () => void) {
 
   const scroll = new Scroll(main);
   const ui = new Interface();
+  const backdrop = new Backdrop();
   const quality = new Quality();
   const turntable = new Turntable(find(".turntable"));
   const pointer = new Pointer();
@@ -77,6 +79,7 @@ export async function start(rest: () => void) {
     const t = scroll.value * SCREENS;
     tl.time(t);
     ui.update(view, scroll.value);
+    backdrop.update(t, view.light);
     lines.drawFrame(view, ui.frameWidth, ui.frameHeight);
 
     // The loading progress draws the construction lines the watch will grow out of.
