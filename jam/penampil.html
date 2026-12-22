@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Preview 3D jam</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:/*LATAR*/;font:15px/1.4 "Helvetica Neue",Arial,sans-serif;color:#23262b}
+canvas{display:block;touch-action:none}
+nav[hidden]{display:none!important}
+nav{position:fixed;left:8px;right:8px;display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+#versi{top:max(16px,env(safe-area-inset-top))}#sudut{bottom:max(16px,env(safe-area-inset-bottom))}
+button{font:inherit;min-height:44px;padding:0 16px;border:1px solid #c3c7cd;border-radius:6px;background:#fff;color:inherit;cursor:pointer}
+@media(max-width:480px){button{padding:0 9px;font-size:14px}}
+button:hover{border-color:#23406e}button:focus-visible{outline:2px solid #23406e;outline-offset:2px}
+button[aria-pressed=true]{background:#23406e;border-color:#23406e;color:#fff}
+#status{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none}
+</style></head><body>
+<div id="status" role="status">Memuat model…</div>
+<nav id="versi" aria-label="Versi model" hidden><button data-v="foto" aria-pressed="true">Versi foto</button><button data-v="pbr" aria-pressed="false">Versi 3D</button></nav>
+<nav id="sudut" aria-label="Sudut pandang" hidden></nav>
+<script>
+// Modul three.js ditanam di file ini supaya halaman jalan tanpa internet
+const teks=b=>new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0)));
+const url=s=>URL.createObjectURL(new Blob([s],{type:'text/javascript'}));
+const im={three:url(teks("/*THREE*/")),util:url(teks("/*UTIL*/")),gltf:url(teks("/*GLTF*/")),orbit:url(teks("/*ORBIT*/"))};
+const s=document.createElement('script');s.type='importmap';s.textContent=JSON.stringify({imports:im});document.head.append(s);
+window.DATA={foto:"/*FOTO*/",pbr:"/*PBR*/",env:"/*ENV*/",envN:/*ENVN*/,lantai:"/*LANTAI*/",skala:/*SKALA*/,jarak:/*JARAK*/,zAcuan:/*ZACUAN*/};
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'gltf';
+import {OrbitControls} from 'orbit';
+const D=window.DATA,biner=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0)).buffer,status=document.getElementById('status');
+try{
+const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+r.toneMapping=THREE.NoToneMapping;
+document.body.prepend(r.domElement);
+const adegan=new THREE.Scene();
+window.pasangEnv=b=>{const n=D.envN,env=new THREE.DataTexture(new Uint16Array(biner(b)),2*n,n,THREE.RGBAFormat,THREE.HalfFloatType);
+  env.mapping=THREE.EquirectangularReflectionMapping;env.minFilter=env.magFilter=THREE.LinearFilter;env.needsUpdate=true;
+  adegan.environment=new THREE.PMREMGenerator(r).fromEquirectangular(env).texture};
+pasangEnv(D.env);
+const muat=b=>new GLTFLoader().parseAsync(biner(b),'').then(g=>g.scene);
+const model={};
+[model.foto,model.pbr]=await Promise.all([muat(D.foto),muat(D.pbr)]);
+const aniso=r.capabilities.getMaxAnisotropy();
+for(const m of Object.values(model)){
+  m.traverse(o=>{if(!o.isMesh)return;if(o.material.isMeshBasicMaterial)o.material.toneMapped=false;   // warna foto tampil apa adanya
+    for(const k of ['map','normalMap','roughnessMap'])if(o.material[k])o.material[k].anisotropy=aniso});
+  adegan.add(m)}
+const kotak=new THREE.Box3().setFromObject(model.pbr),pusat=kotak.getCenter(new THREE.Vector3()),jari=kotak.getBoundingSphere(new THREE.Sphere()).radius;
+const lantai=new THREE.Mesh(new THREE.CircleGeometry(jari*1.7,64),new THREE.MeshBasicMaterial({color:0x14161c,transparent:true,depthWrite:false}));
+lantai.rotation.x=-Math.PI/2;lantai.position.set(pusat.x,kotak.min.y-.0005,pusat.z);adegan.add(lantai);
+if(D.lantai){const t=new THREE.TextureLoader().load('data:image/png;base64,'+D.lantai);lantai.material.alphaMap=t}else lantai.material.opacity=0;
+const pilih=v=>{model.foto.visible=v==='foto';model.pbr.visible=v==='pbr'};pilih('foto');
+
+const kam=new THREE.PerspectiveCamera(24,1,.002,2),kendali=new OrbitControls(kam,r.domElement);
+kendali.enableDamping=true;kendali.enablePan=false;kendali.minDistance=.025;kendali.maxDistance=jari*9;
+const tenang=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const bola=(az,el,j,t,fov)=>({p:new THREE.Vector3().setFromSphericalCoords(j,el*Math.PI/180,az*Math.PI/180),t,fov});
+const jauh=()=>jari/Math.sin(12*Math.PI/180)*1.02/Math.min(1,innerWidth/innerHeight);
+const mesin=new THREE.Vector3(0,0,-.004);
+const sudut={Depan:()=>bola(0,90,jauh(),pusat,24),Kanan:()=>bola(90,90,jauh(),pusat,24),Kiri:()=>bola(-90,90,jauh(),pusat,24),
+  Gesper:()=>bola(180,90,jauh(),pusat,24),Mesin:()=>bola(180,90,.046,mesin,innerWidth<innerHeight?82:62),Perspektif:()=>bola(32,72,jauh(),pusat,24)};
+let gerak=null;
+const ke=(nama,langsung)=>{const a=sudut[nama](),s0=new THREE.Spherical().setFromVector3(kam.position.clone().sub(kendali.target)),
+  s1=new THREE.Spherical().setFromVector3(a.p);
+  let d=s1.theta-s0.theta;d=Math.atan2(Math.sin(d),Math.cos(d));
+  gerak={s0,s1,d,t0:kendali.target.clone(),t1:a.t.clone(),f0:kam.fov,f1:a.fov,mulai:performance.now(),lama:langsung||tenang?0:700}};
+const langkah=()=>{if(!gerak)return;const g=gerak,x=g.lama?Math.min(1,(performance.now()-g.mulai)/g.lama):1,k=1-(1-x)**4;
+  kendali.target.lerpVectors(g.t0,g.t1,k);
+  const s=new THREE.Spherical(g.s0.radius+(g.s1.radius-g.s0.radius)*k,g.s0.phi+(g.s1.phi-g.s0.phi)*k,g.s0.theta+g.d*k);
+  kam.position.setFromSpherical(s).add(kendali.target);kam.fov=g.f0+(g.f1-g.f0)*k;kam.updateProjectionMatrix();if(x===1)gerak=null};
+kendali.addEventListener('start',()=>{gerak=null});
+const ukur=()=>{r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(innerWidth,innerHeight);kam.aspect=innerWidth/innerHeight;kam.updateProjectionMatrix()};
+addEventListener('resize',ukur);ukur();kam.position.set(0,0,1);ke('Perspektif',true);langkah();
+
+const nav=document.getElementById('sudut');
+for(const k in sudut){const b=document.createElement('button');b.textContent=k;b.onclick=()=>ke(k);nav.append(b)}
+const vb=[...document.querySelectorAll('#versi button')];
+vb.forEach(b=>b.onclick=()=>{pilih(b.dataset.v);vb.forEach(q=>q.setAttribute('aria-pressed',q===b))});
+
+// Render untuk Python: kamera disamakan dengan kamera foto (satuan piksel foto)
+const bahanNormal=new THREE.ShaderMaterial({vertexShader:'varying vec3 n;void main(){n=mat3(modelMatrix)*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'varying vec3 n;void main(){gl_FragColor=vec4(normalize(n)*.5+.5,1.);}'});
+const samar=(versi,o)=>{   // ganti material sementara untuk pengukuran cahaya
+  const lama=[];
+  model[versi].traverse(q=>{if(!q.isMesh)return;const m=q.material,lit=/^(lit|tajam)_/.test(m.name);
+    if(o.mode!=='netral'){if(m.transparent){lama.push([q,m,q.visible]);q.visible=false;return}
+      lama.push([q,m,true]);q.material=o.mode==='normal'?bahanNormal:new THREE.ShaderMaterial({vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+        fragmentShader:`void main(){gl_FragColor=vec4(${m.roughness.toFixed(4)},${/^lit_(logam|crown)/.test(m.name)?'1.':'0.'},0.,1.);}`});return}
+    if(!lit)return;
+    lama.push([q,m,true]);const c=m.clone(),e=m.emissive.r;c.map=c.emissiveMap=c.normalMap=null;c.color.setRGB(o.nilai,o.nilai,o.nilai);
+    c.emissive.setRGB(e*o.nilai,e*o.nilai,e*o.nilai);q.material=c});
+  return()=>lama.forEach(([q,m,v])=>{q.material=m;q.visible=v})};
+// Bayangan lembut: berapa bagian langit studio yang terlihat dari tiap titik, dihitung dari peta kedalaman banyak arah
+const kedalaman=(jumlah,terima)=>{
+  const N=512,t=new THREE.WebGLRenderTarget(N,N,{type:THREE.FloatType,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter}),buf=new Float32Array(N*N*4),
+    c=new THREE.OrthographicCamera(-jari,jari,jari,-jari,0,jari*4),bahan=new THREE.ShaderMaterial({side:THREE.DoubleSide,
+      vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'void main(){gl_FragColor=vec4(gl_FragCoord.z,0.,0.,1.);}'});
+  const sembunyi=[];adegan.traverse(q=>{if(q.isMesh&&q.material.transparent&&q.visible){q.visible=false;sembunyi.push(q)}});
+  const warna=r.getClearColor(new THREE.Color()).clone(),alfa=r.getClearAlpha();
+  adegan.overrideMaterial=bahan;r.setClearColor(0xffffff,1);r.setRenderTarget(t);
+  for(let i=0;i<jumlah;i++){const y=1-2*(i+.5)/jumlah,q=Math.sqrt(1-y*y),f=i*2.399963,d=new THREE.Vector3(Math.cos(f)*q,y,Math.sin(f)*q);
+    c.position.copy(pusat).addScaledVector(d,jari*2);c.up.set(0,Math.abs(y)>.95?0:1,Math.abs(y)>.95?1:0);c.lookAt(pusat);c.updateMatrixWorld();c.updateProjectionMatrix();
+    r.clear();r.render(adegan,c);r.readRenderTargetPixels(t,0,0,N,N,buf);
+    const e=new THREE.Matrix4().multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse).elements;
+    terima(d,(x,y,z)=>{const a=Math.floor((e[0]*x+e[4]*y+e[8]*z+e[12]+1)*.5*N),b=Math.floor((e[1]*x+e[5]*y+e[9]*z+e[13]+1)*.5*N);
+      if(a<0||b<0||a>=N||b>=N)return true;return (e[2]*x+e[6]*y+e[10]*z+e[14]+1)*.5<=buf[(b*N+a)*4]+.0006})}
+  r.setRenderTarget(null);r.setClearColor(warna,alfa);adegan.overrideMaterial=null;sembunyi.forEach(q=>q.visible=true);t.dispose()};
+const kode=a=>{let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode(...a.subarray(i,i+8192));return btoa(s)};
+window.panggang=awalan=>{
+  pilih('pbr');lantai.visible=false;
+  const G=[];model.pbr.traverse(q=>{if(q.isMesh&&awalan.some(a=>q.name.startsWith(a)))G.push({nama:q.name,q,p:q.geometry.attributes.position.array,n:q.geometry.attributes.normal.array})});
+  const L=128,lebar=jari*1.7,pl=new Float32Array(L*L*3),nl=new Float32Array(L*L*3);
+  for(let j=0;j<L;j++)for(let i=0;i<L;i++){const k=(j*L+i)*3;pl[k]=pusat.x+((i+.5)/L*2-1)*lebar;pl[k+1]=lantai.position.y;pl[k+2]=pusat.z+((j+.5)/L*2-1)*lebar;nl[k+1]=1}
+  G.push({nama:'lantai',p:pl,n:nl});
+  for(const g of G){g.a=new Float32Array(g.p.length/3);g.b=new Float32Array(g.p.length/3)}
+  const m=jari*.012;
+  kedalaman(160,(d,lihat)=>{for(const g of G){const {p,n,a,b}=g;for(let i=0,k=0;k<a.length;k++,i+=3){
+    const c=n[i]*d.x+n[i+1]*d.y+n[i+2]*d.z;if(c<=0)continue;b[k]+=c;if(lihat(p[i]+n[i]*m,p[i+1]+n[i+1]*m,p[i+2]+n[i+2]*m))a[k]+=c}}});
+  const hasil={};
+  for(const g of G){const u=new Uint8Array(g.a.length);for(let k=0;k<u.length;k++)u[k]=Math.round(255*g.a[k]/(g.b[k]||1));hasil[g.nama]=kode(u)}
+  lantai.visible=true;return hasil};
+window.potret=(versi,o)=>{
+  const k=D.skala;let c;pilih(versi);lantai.visible=!!o.lantai;const pulih=o.mode?samar(versi,o):null;
+  if(o.terbuka){r.toneMapping=THREE.LinearToneMapping;r.toneMappingExposure=o.terbuka}
+  r.setPixelRatio(1);r.setSize(o.w*o.ss,o.h*o.ss);
+  if(o.jenis==='depan'||o.jenis==='belakang'){const bl=o.jenis==='belakang',d=D.jarak*k,nr=bl?d-120*k:d*.5,f=nr/k/((D.jarak-D.zAcuan))*k;c=new THREE.PerspectiveCamera();c.near=nr;c.far=d*2;
+    c.projectionMatrix.makePerspective(-o.cx*f,(o.w-o.cx)*f,o.cy*f,-(o.h-o.cy)*f,nr,d*2);
+    c.projectionMatrixInverse.copy(c.projectionMatrix).invert();c.position.set(0,0,bl?-d:d);if(bl)c.rotation.y=Math.PI}
+  else if(o.jenis==='samping'){const q=k/o.s,a=o.kanan?1:-1;c=new THREE.OrthographicCamera(-o.cx*q,(o.w-o.cx)*q,o.cy*q,-(o.h-o.cy)*q,.01,1);
+    c.position.set(a*.5,0,0);c.lookAt(0,0,0);c.updateProjectionMatrix()}
+  else{const a=o.mesin?bola(180,90,.046,mesin,62):bola(o.az,o.el,jari/Math.sin(12*Math.PI/180)*1.02,pusat,24);c=new THREE.PerspectiveCamera(a.fov,o.w/o.h,.002,2);
+    c.position.copy(a.p).add(a.t);c.lookAt(a.t)}
+  c.updateMatrixWorld();r.render(adegan,c);const u=r.domElement.toDataURL('image/png');lantai.visible=true;r.toneMapping=THREE.NoToneMapping;if(pulih)pulih();return u};
+if(!window.SENYAP)r.setAnimationLoop(()=>{langkah();if(!gerak)kendali.update();r.render(adegan,kam)});
+window.kamera=()=>Math.round(new THREE.Spherical().setFromVector3(kam.position.clone().sub(kendali.target)).theta*180/Math.PI);
+document.querySelectorAll('nav').forEach(x=>x.hidden=false);status.remove();window.siap=true;
+}catch(e){status.textContent='Model gagal dimuat: '+e.message;throw e}
+</script></body></html>

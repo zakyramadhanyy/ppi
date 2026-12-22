@@ -1,0 +1,12 @@
+---
+import { scenes, watch } from "../content/watch";
+const links = scenes.filter((s) => ["dial", "case", "movement"].includes(s.id));
+---
+
+<header class="bar">
+  <a class="wordmark" href="#opening">{watch.brand}</a>
+  <nav aria-label="Scenes">
+    {links.map((s) => <a href={`#${s.id}`} data-goto={s.id}>{s.label}</a>)}
+    <a href="#closing" data-goto="closing">{watch.action}</a>
+  </nav>
+</header>

@@ -1,0 +1,32 @@
+:root {
+  /* Color */
+  --bordeaux: #3d0c18;
+  --bordeaux-glow: #5a1424;
+  --graphite: #241417;
+  --ink: #160709;
+  --porcelain: #ffffff;
+  --ivory: #f6ece6;
+  --rose-gold: #e9bba6;
+
+  /* Type: four sizes only */
+  --font-display: "Marcellus", serif;
+  --font-text: "Hanken Grotesk Variable", sans-serif;
+  --text-display: clamp(3rem, 6.7vw, 6.5rem);
+  --text-title: 1.25rem;
+  --text-body: 1rem;
+  --text-label: 0.8125rem;
+
+  /* Space */
+  --edge: clamp(1.25rem, 2.8vw, 3.5rem);
+  --gap-s: 0.5rem;
+  --gap-m: 1.5rem;
+  --gap-l: 4rem;
+
+  /* Technical lines */
+  --line-width: 1px;
+  --line-dash: 3 3;
+
+  /* Motion */
+  --ease-calm: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --duration-slow: 1.2s;
+}

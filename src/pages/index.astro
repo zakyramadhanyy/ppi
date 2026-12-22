@@ -1,0 +1,59 @@
+---
+import "@fontsource/marcellus/latin-400.css";
+import "@fontsource-variable/hanken-grotesk/index.css";
+import "../styles/tokens.css";
+import "../styles/base.css";
+import "../styles/live.css";
+import Closing from "../components/Closing.astro";
+import Gallery from "../components/Gallery.astro";
+import Header from "../components/Header.astro";
+import Scene from "../components/Scene.astro";
+import { layers, parts, SCREENS, watch } from "../content/watch";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#160709" />
+    <meta name="description" content={watch.description} />
+    <meta name="robots" content="noindex" />
+    <title>{`${watch.brand} ${watch.model}`}</title>
+    <link rel="icon" href="data:," />
+    <script is:inline>
+      // Choose the animated page before first paint, so the layout never jumps.
+      (function () {
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        try {
+          if (!document.createElement("canvas").getContext("webgl2")) return;
+        } catch (e) {
+          return;
+        }
+        document.documentElement.classList.add("live");
+      })();
+    </script>
+  </head>
+  <body>
+    <Header />
+    <div class="ground" aria-hidden="true"><i class="glow"></i><i class="paper"></i></div>
+    <main style={`--screens: ${SCREENS}`}>
+      <div class="hero-model" aria-hidden="true">{watch.model}</div>
+      <Scene id="opening" level="h1" />
+      <Scene id="dial"><time class="clock"></time><p class="almanac"><time></time><span></span></p></Scene>
+      <Scene id="case"><Gallery /></Scene>
+      <Scene id="movement">
+        <ul class="parts" slot="overlay">{[...parts, ...layers].map((p) => <li data-part={p.node}>{p.label}</li>)}</ul>
+      </Scene>
+      <Scene id="wrist" />
+      <Scene id="closing"><Closing /></Scene>
+    </main>
+    <canvas class="stage" aria-hidden="true"></canvas>
+    <svg class="drawing" aria-hidden="true"></svg>
+    <div class="edge" aria-hidden="true"></div>
+    <p class="hint" aria-hidden="true"><i></i>{watch.scroll}</p>
+    <button class="tilt" type="button" hidden>{watch.tilt}</button>
+    <div class="progress" aria-hidden="true"><i></i></div>
+    <script src="../scripts/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+build/
+.astro/
+.venv/
+test-results/
+playwright-report/
+foto/
+output/
+docs/moodboard/
+.DS_Store

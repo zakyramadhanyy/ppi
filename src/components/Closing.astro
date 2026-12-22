@@ -1,0 +1,14 @@
+---
+import { specifications, views, watch } from "../content/watch";
+const known = specifications.filter((s) => s.value !== null);
+---
+
+<div class="turntable" aria-hidden="true"></div>
+<div class="views" role="group" aria-label={watch.turn}>
+  {views.map((v, i) => <button type="button" data-turn={v.turn} aria-pressed={i === 0 ? "true" : "false"}>{v.label}</button>)}
+</div>
+{known.length > 0 && <dl class="specs">{known.map((s) => <div><dt>{s.label}</dt><dd>{s.value}</dd></div>)}</dl>}
+<div class="enquire">
+  <button type="button" class="action" data-note={watch.actionNote}>{watch.action}</button>
+  <p class="note" role="status"></p>
+</div>

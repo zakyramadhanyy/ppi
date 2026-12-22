@@ -1,0 +1,13 @@
+---
+import { details } from "../content/watch";
+---
+
+<div class="gallery" role="group" aria-label="Details">
+  <div class="cards">
+    {details.map((d) => <img class="card" src={`/details/${d.file}.webp`} alt="" width="630" height="810" loading="lazy" />)}
+  </div>
+  <div class="glass"></div>
+  <div class="window">
+    {details.map((d) => <img class="slide" src={`/details/${d.file}.webp`} alt={d.alt} width="630" height="810" loading="lazy" />)}
+  </div>
+</div>

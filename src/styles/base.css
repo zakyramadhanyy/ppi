@@ -1,0 +1,185 @@
+/* The page as it reads without JavaScript, WebGL or motion. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html {
+  background: var(--ink);
+  color: var(--ivory);
+  font: 400 var(--text-body) / 1.5 var(--font-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  overflow-x: clip;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--rose-gold);
+  outline-offset: 6px;
+  border-radius: 2px;
+}
+
+.bar {
+  position: fixed;
+  z-index: 20;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 1.4rem var(--edge);
+  pointer-events: none;
+}
+
+.bar a {
+  pointer-events: auto;
+}
+
+.wordmark {
+  font: 400 var(--text-title) / 1 var(--font-display);
+}
+
+.bar nav {
+  display: flex;
+  gap: 1.9rem;
+  font-size: var(--text-label);
+}
+
+.bar nav a {
+  padding-block: 0.25rem;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.6s var(--ease-calm);
+}
+
+.bar nav a:hover,
+.bar nav a[aria-current] {
+  background-size: 100% 1px;
+}
+
+.stage,
+.drawing,
+.edge,
+.hint,
+.progress,
+.hero-model,
+.ground,
+.turntable,
+.glass,
+.cards,
+.views,
+.clock,
+.almanac {
+  display: none;
+}
+
+.scene {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  gap: var(--gap-m);
+  min-height: 100svh;
+  padding: 6rem var(--edge) var(--gap-l);
+  background: radial-gradient(75% 95% at 0% 100%, var(--bordeaux-glow) 0%, var(--bordeaux) 28%, #1b0a0f 72%, var(--ink) 100%);
+}
+
+.still {
+  grid-column: 2;
+  grid-row: 1;
+  width: 100%;
+  height: auto;
+  mask: linear-gradient(90deg, transparent, #000 14% 86%, transparent), linear-gradient(transparent, #000 12% 88%, transparent);
+  mask-composite: intersect;
+}
+
+.copy {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.label {
+  color: var(--rose-gold);
+  font-size: var(--text-label);
+  margin-bottom: var(--gap-s);
+}
+
+.line {
+  font: 400 var(--text-display) / 1 var(--font-display);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.window {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--gap-s);
+  margin-top: var(--gap-m);
+}
+
+.slide {
+  width: 100%;
+  height: auto;
+}
+
+.parts {
+  list-style: none;
+  padding: 0;
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-s) var(--gap-m);
+  font-size: var(--text-label);
+}
+
+.enquire {
+  margin-top: var(--gap-m);
+}
+
+.action {
+  padding: 0.85rem 2rem;
+  border: 1px solid var(--rose-gold);
+  border-radius: 99px;
+  font-size: var(--text-label);
+  transition: background-color 0.5s var(--ease-calm), color 0.5s var(--ease-calm);
+}
+
+.action:hover {
+  background: var(--rose-gold);
+  color: var(--ink);
+}
+
+.note {
+  min-height: 1.5rem;
+  margin-top: var(--gap-s);
+  font-size: var(--text-label);
+}
+
+@media (max-width: 760px) {
+  .scene {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+  }
+  .still,
+  .copy {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .bar nav {
+    gap: 1.1rem;
+  }
+}

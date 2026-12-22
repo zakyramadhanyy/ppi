@@ -1,0 +1,23 @@
+---
+import { scenes, type SceneId } from "../content/watch";
+
+interface Props {
+  id: SceneId;
+  level?: "h1" | "h2";
+}
+const { id, level: Heading = "h2" } = Astro.props;
+const scene = scenes.find((s) => s.id === id)!;
+---
+
+<section class="scene" id={id} data-scene={id} aria-label={scene.label}>
+  <img class="still" src={`/stills/${id}.webp`} alt={scene.alt} width="1440" height="810" loading={id === "opening" ? "eager" : "lazy"} />
+  <div class="copy">
+    <p class="label"><span>{scene.label}</span></p>
+    <Heading class="line" aria-label={`${scene.lead} ${scene.rest}`}>
+      <span class="lead" aria-hidden="true" data-text={scene.lead}>{scene.lead}</span>{" "}
+      <span class="rest" aria-hidden="true" data-text={scene.rest}>{scene.rest}</span>
+    </Heading>
+    <slot />
+  </div>
+  <slot name="overlay" />
+</section>

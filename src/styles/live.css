@@ -1,0 +1,542 @@
+/* The animated page: one fixed stage, text layered behind and in front of the watch. */
+.live {
+  --light: 1;
+  --fg: color-mix(in srgb, var(--ink) calc(var(--light) * 100%), var(--ivory));
+  --unit: min(100vh, 125vw);
+}
+
+/* On a phone 100vh is taller than the screen while the address bar shows; the scripts use the visible height. */
+@supports (height: 100dvh) {
+  .live {
+    --unit: min(100dvh, 125vw);
+  }
+}
+
+.live body {
+  color: var(--fg);
+}
+
+.live main {
+  height: calc((var(--screens) + 1) * 100vh);
+}
+
+.live .scene {
+  display: contents;
+}
+
+.live .copy,
+.live .gallery,
+.live .line,
+.live .window .slide {
+  display: contents;
+}
+
+.live .still {
+  display: none;
+}
+
+.live .ground,
+.live .stage,
+.live .drawing,
+.live .edge {
+  display: block;
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+
+.live .ground {
+  z-index: 0;
+  background: var(--ink);
+}
+
+.live .ground i {
+  position: absolute;
+  inset: 0;
+}
+
+.live .ground .glow {
+  background: radial-gradient(75% 95% at var(--gx, 0%) var(--gy, 100%), var(--bordeaux-glow) 0%, var(--bordeaux) 28%, #1b0a0f 72%, var(--ink) 100%);
+}
+
+.live .ground .paper {
+  background: radial-gradient(90% 110% at 30% 20%, #fff 0%, #f3ebe6 55%, #dccfc9 100%);
+  opacity: var(--light);
+}
+
+.live .stage {
+  z-index: 4;
+}
+
+.live .drawing {
+  z-index: 5;
+  overflow: visible;
+  fill: none;
+  stroke: var(--rose-gold);
+  stroke-width: 1px;
+}
+
+.live .edge {
+  z-index: 5;
+  opacity: 0;
+  box-shadow: inset 0 0 5vw rgb(233 187 166 / 0.42), inset 0 0 17vw rgb(120 22 46 / 0.8), inset 0 0 1vw rgb(255 226 211 / 0.7);
+}
+
+.live .edge {
+  height: auto;
+}
+
+/* Header */
+.live .wordmark {
+  position: fixed;
+  top: 1.35rem;
+  left: var(--edge);
+  font-size: 12.2vw;
+  line-height: 0.8;
+  letter-spacing: -0.02em;
+  transform-origin: 0 0;
+  transform: scale(var(--mark, 1));
+}
+
+.live .bar nav {
+  margin-left: auto;
+}
+
+.live .bar::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 9rem;
+  background: linear-gradient(rgb(22 7 9 / 0.86), rgb(22 7 9 / 0.6) 45%, transparent);
+  opacity: var(--veil, 0);
+  pointer-events: none;
+}
+
+.live .hero-model {
+  display: block;
+  position: fixed;
+  z-index: 6;
+  right: var(--edge);
+  bottom: 1.6rem;
+  font: 400 var(--text-title) / 1 var(--font-display);
+}
+
+/* Shared text placement */
+.live .label,
+.live .lead,
+.live .rest {
+  position: fixed;
+  z-index: 6;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.live .label {
+  visibility: hidden;
+}
+
+.live [data-scene="opening"] .label,
+.live [data-scene="closing"] .label,
+.live [data-scene="case"] .label,
+.live [data-scene="wrist"] .label {
+  display: none;
+}
+
+/* 1 Opening: the words stand on both sides of the turning watch */
+.live [data-scene="opening"] .lead {
+  left: 7vw;
+  top: 50%;
+  translate: 0 -50%;
+}
+
+.live [data-scene="opening"] .rest {
+  right: 7vw;
+  top: 50%;
+  translate: 0 -50%;
+}
+
+.live [data-scene="opening"] :is(.lead, .rest) {
+  font-size: clamp(2rem, 4.6vw, 5rem);
+}
+
+/* 2 Dial: centred title above the watch */
+.live [data-scene="dial"] .label {
+  top: 13vh;
+  left: 50%;
+  translate: -50% 0;
+}
+
+.live [data-scene="dial"] .line {
+  display: flex;
+  gap: 0.25em;
+  justify-content: center;
+  position: fixed;
+  z-index: 6;
+  inset: 16.5vh 0 auto;
+}
+
+.live [data-scene="dial"] :is(.lead, .rest) {
+  position: static;
+}
+
+.live :is(.clock, .almanac) {
+  display: block;
+  position: fixed;
+  z-index: 6;
+  left: var(--edge);
+  bottom: 1.6rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 99px;
+  background: rgb(22 7 9 / 0.78);
+  font-variant-numeric: tabular-nums;
+}
+
+.live .almanac {
+  display: flex;
+  gap: 1.2em;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.almanac span {
+  color: var(--rose-gold);
+}
+
+/* 3 Case: one giant line passes behind the watch */
+.live [data-scene="case"] .lead {
+  left: var(--edge);
+  top: calc(50% - max(9.6vw, 58px));
+  font: 400 clamp(1.25rem, 2.2vw, 2.4rem) / 1 var(--font-display);
+}
+
+.live [data-scene="case"] .rest,
+.live [data-scene="wrist"] .rest {
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  transform-origin: 0 50%;
+}
+
+.live [data-scene="case"] .rest {
+  font-size: 16.4vw;
+  will-change: transform;
+}
+
+.live :is([data-scene="case"], [data-scene="wrist"]) .rest::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  color: #fff;
+  opacity: var(--glow, 0);
+  will-change: opacity;
+  text-shadow: 0 0 0.04em #fff, 0 0 0.16em rgb(255 214 194 / 0.9), 0 0 0.5em rgb(233 150 120 / 0.7);
+}
+
+/* The frame: glass first, then a window for close views */
+.live .window {
+  display: block;
+  position: fixed;
+  z-index: 3;
+  margin: 0;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.live .glass,
+.live .window .slide {
+  display: block;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(var(--unit) * 0.624, 84vw);
+  height: calc(var(--unit) * 0.8);
+  margin: calc(var(--unit) * -0.4) 0 0 calc(min(var(--unit) * 0.624, 84vw) / -2);
+}
+
+.live .glass {
+  /* A sibling of the window: inside a clipped parent the blur would see nothing. */
+  position: fixed;
+  z-index: 3;
+  visibility: hidden;
+  backdrop-filter: blur(14px);
+}
+
+.live .window .slide {
+  object-fit: cover;
+  opacity: 0;
+  will-change: transform;
+}
+
+.live .cards {
+  display: block;
+  position: fixed;
+  z-index: 2;
+  left: 50%;
+  top: 50%;
+  visibility: hidden;
+}
+
+.live .card {
+  position: absolute;
+  width: calc(var(--unit) * 0.22);
+  height: calc(var(--unit) * 0.283);
+  margin: calc(var(--unit) * -0.1415) 0 0 calc(var(--unit) * -0.11);
+  object-fit: cover;
+  will-change: transform;
+}
+
+/* 4 Movement: a glass panel carries the words */
+.live [data-scene="movement"] .copy {
+  display: block;
+  position: fixed;
+  z-index: 6;
+  inset: 0 auto 0 0;
+  width: max(27vw, 19rem);
+  background: linear-gradient(200deg, rgb(120 30 52 / 0.28), rgb(60 12 24 / 0.5));
+  backdrop-filter: blur(22px);
+  visibility: hidden;
+}
+
+.live [data-scene="movement"] .label {
+  position: absolute;
+  top: 8.5rem;
+  left: var(--edge);
+}
+
+.live [data-scene="movement"] .line {
+  display: block;
+  position: absolute;
+  right: 1.6rem;
+  left: var(--edge);
+  bottom: 4.2rem;
+  padding-top: 1.6rem;
+  text-align: right;
+  font-size: clamp(2rem, 3.4vw, 3.8rem);
+  background: repeating-linear-gradient(90deg, var(--rose-gold) 0 3px, transparent 3px 6px) 0 0 / 100% 1px no-repeat;
+}
+
+.live [data-scene="movement"] :is(.lead, .rest) {
+  position: static;
+  display: block;
+}
+
+.live .parts {
+  display: block;
+  position: fixed;
+  z-index: 6;
+  left: 0;
+  top: 0;
+  margin: 0;
+}
+
+.live .parts li {
+  position: fixed;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  opacity: 0;
+}
+
+/* 5 Wrist: the word behind the parting cloth */
+.live [data-scene="wrist"] .lead {
+  z-index: 2;
+  left: var(--edge);
+  top: calc(50% - max(15vw, 92px));
+  font: 400 clamp(1.25rem, 2.2vw, 2.4rem) / 1 var(--font-display);
+}
+
+.live [data-scene="wrist"] .rest {
+  font-size: 33vw;
+  line-height: 1;
+  visibility: hidden;
+  color: var(--fg);
+  will-change: transform;
+}
+
+/* 6 Closing */
+.live [data-scene="closing"] .line {
+  display: flex;
+  gap: 0.25em;
+  justify-content: center;
+  position: fixed;
+  z-index: 6;
+  inset: 13vh 0 auto;
+}
+
+.live [data-scene="closing"] :is(.lead, .rest) {
+  position: static;
+}
+
+.live .turntable {
+  display: block;
+  position: fixed;
+  z-index: 6;
+  inset: 26vh 0 20vh;
+  cursor: grab;
+  touch-action: pan-y;
+  visibility: hidden;
+}
+
+.live .turntable:active {
+  cursor: grabbing;
+}
+
+.live .views {
+  position: fixed;
+  z-index: 7;
+  left: 50%;
+  bottom: 2.6rem;
+  translate: -50% 0;
+  display: flex;
+  gap: 0.5rem;
+  visibility: hidden;
+}
+
+.live .views button {
+  padding: 0.7rem 1.3rem;
+  border: 1px solid rgb(233 187 166 / 0.3);
+  border-radius: 99px;
+  background: rgb(22 7 9 / 0.72);
+  font-size: var(--text-label);
+  transition: border-color 0.5s var(--ease-calm), background-color 0.5s var(--ease-calm);
+}
+
+.live .views button[aria-pressed="true"] {
+  border-color: var(--rose-gold);
+  background: #3a1a20;
+}
+
+.live .enquire {
+  position: fixed;
+  z-index: 7;
+  right: var(--edge);
+  bottom: 2.6rem;
+  margin: 0;
+  text-align: right;
+  visibility: hidden;
+}
+
+.live .note {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  white-space: nowrap;
+}
+
+/* Scroll hint and progress */
+.live .hint {
+  position: fixed;
+  z-index: 6;
+  left: var(--edge);
+  bottom: 1.6rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: var(--text-label);
+}
+
+.tilt {
+  position: fixed;
+  z-index: 8;
+  left: 50%;
+  bottom: 1.1rem;
+  translate: -50% 0;
+  min-height: 44px;
+  padding: 0 1.2rem;
+  border: 1px solid currentColor;
+  border-radius: 99px;
+  font-size: var(--text-label);
+  white-space: nowrap;
+}
+
+.tilt[hidden] {
+  display: none;
+}
+
+.live .hint i {
+  width: 1px;
+  height: 1.6rem;
+  background: currentColor;
+  transform-origin: 0 0;
+  animation: fall 2.6s var(--ease-calm) infinite;
+}
+
+@keyframes fall {
+  0% {
+    scale: 1 0;
+  }
+  55%,
+  100% {
+    scale: 1 1;
+    opacity: 0;
+  }
+}
+
+.live .progress {
+  display: block;
+  position: fixed;
+  z-index: 8;
+  inset: 0 0 0 auto;
+  width: 3px;
+}
+
+.live .progress i {
+  position: absolute;
+  right: 0;
+  width: 100%;
+  height: 14vh;
+  background: var(--fg);
+  transform: translateY(calc(var(--p, 0) * 86vh));
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .live [data-scene="opening"] .lead {
+    left: var(--edge);
+    top: 17vh;
+  }
+  .live [data-scene="opening"] .rest {
+    right: var(--edge);
+    top: auto;
+    bottom: 11vh;
+    translate: 0 0;
+  }
+  .live [data-scene="opening"] :is(.lead, .rest) {
+    font-size: 13vw;
+  }
+  .live [data-scene="dial"] .line,
+  .live [data-scene="closing"] .line {
+    font-size: 11vw;
+  }
+  .live [data-scene="movement"] .copy {
+    inset: auto 0 0;
+    width: 100%;
+    height: 30vh;
+  }
+  .live [data-scene="movement"] .label {
+    top: 1.5rem;
+  }
+  .live [data-scene="movement"] .line {
+    bottom: 2.4rem;
+    right: var(--edge);
+    font-size: 9vw;
+  }
+  .live .views {
+    bottom: 6.6rem;
+  }
+  .live .enquire {
+    left: 0;
+    right: 0;
+    bottom: 1.6rem;
+    text-align: center;
+  }
+  .live .note {
+    left: 0;
+  }
+  .live .bar nav a:not(:last-child) {
+    display: none;
+  }
+}
