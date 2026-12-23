@@ -74,7 +74,6 @@ button {
 
 .stage,
 .drawing,
-.edge,
 .hint,
 .progress,
 .hero-model,
@@ -95,7 +94,7 @@ button {
   gap: var(--gap-m);
   min-height: 100svh;
   padding: 6rem var(--edge) var(--gap-l);
-  background: radial-gradient(75% 95% at 0% 100%, var(--bronze) 0%, var(--umber) 60%, var(--espresso) 100%);
+  background: var(--espresso);
 }
 
 .still {
@@ -120,7 +119,7 @@ button {
 
 .line {
   font: 400 var(--text-display) / 1 var(--font-display);
-  font-variation-settings: "opsz" 48;
+  font-variation-settings: "opsz" 32;
   letter-spacing: -0.01em;
   text-wrap: balance;
 }
@@ -139,12 +138,20 @@ button {
   background: radial-gradient(45% 60% at 71% 50%, var(--bronze), transparent), var(--espresso);
 }
 
-[data-scene="case"] {
+[data-scene="wrist"] {
+  background: linear-gradient(115deg, var(--bronze), var(--umber));
+}
+
+:is([data-scene="case"], [data-scene="closing"]) {
   background: linear-gradient(115deg, var(--ivory), var(--sand));
   color: var(--espresso);
 }
 
-[data-scene="case"] .label {
+[data-scene="wrist"] .label {
+  color: var(--sand);
+}
+
+:is([data-scene="case"], [data-scene="closing"]) .label {
   color: var(--bronze);
 }
 
@@ -176,7 +183,7 @@ button {
 
 .action {
   padding: 0.85rem 2rem;
-  border: 1px solid var(--copper);
+  border: 1px solid currentColor;
   font-size: var(--text-label);
   transition: background-color 0.5s var(--ease-calm), color 0.5s var(--ease-calm);
 }

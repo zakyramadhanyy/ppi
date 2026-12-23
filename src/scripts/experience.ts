@@ -79,7 +79,7 @@ export async function start(rest: () => void) {
     const t = scroll.value * SCREENS;
     tl.time(t);
     ui.update(view, scroll.value);
-    backdrop.update(t, view.light);
+    backdrop.update(t);
     lines.drawFrame(view, ui.frameWidth, ui.frameHeight);
 
     // The loading progress draws the construction lines the watch will grow out of.

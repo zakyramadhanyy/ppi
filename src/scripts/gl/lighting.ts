@@ -6,6 +6,7 @@ import type { Camera, Texture, WebGLRenderer } from "three";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 import type { Pointer } from "../pointer";
 import type { Rig } from "../state";
+import type { StudioShadow } from "./studio-shadow";
 import type { Watch } from "./watch";
 
 /** How far the reflections slide with the cursor, in radians. */
@@ -15,10 +16,9 @@ const TILT = 0.22;
 const HEIGHT = 0.24;
 const BRIGHT = 1.6;
 
-/** Studio light: one environment for the metal, one warm key for the dark scenes, one soft shadow, and the lamp in the visitor's hand. */
+/** Studio light: one environment for the metal, one key light that casts the shadows, a quiet rim, and the lamp in the visitor's hand. */
 export class Lighting {
-  private readonly key = new DirectionalLight("#ffd2bb", 0);
-  private readonly rim = new DirectionalLight("#ff9f86", 0);
+  private readonly rim = new DirectionalLight("#f1ece6", 0);
   /** Always in the scene, dark or not: adding a light later would compile every material again. */
   readonly lamp = new PointLight("#ffe8da", 0);
   private readonly ray = new Vector3();
@@ -26,35 +26,34 @@ export class Lighting {
   private readonly face = new Vector3();
   readonly shadow: Mesh<PlaneGeometry, MeshBasicMaterial>;
 
-  private constructor(private readonly scene: Scene, private readonly environment: Texture) {
+  private constructor(private readonly scene: Scene, private readonly environment: Texture, private readonly studio: StudioShadow) {
     scene.environment = environment;
-    this.key.position.set(-6, 5, 7);
     this.rim.position.set(7, -3, -6);
     this.shadow = new Mesh(
       new PlaneGeometry(16, 20),
       new MeshBasicMaterial({ map: softShadow(), transparent: true, depthWrite: false }),
     );
-    this.shadow.position.set(0.7, -0.9, -6.2);
+    this.shadow.position.set(1.5, -1.7, -6.2);
     this.shadow.renderOrder = -1;
-    scene.add(this.key, this.rim, this.lamp, this.shadow);
+    scene.add(studio.light, studio.light.target, this.rim, this.lamp, this.shadow);
   }
 
-  static async load(renderer: WebGLRenderer, scene: Scene, url: string) {
+  static async load(renderer: WebGLRenderer, scene: Scene, url: string, watch: Promise<Watch>, shadowSize: number) {
     const hdr = await new HDRLoader().loadAsync(url);
     hdr.mapping = EquirectangularReflectionMapping;
     const generator = new PMREMGenerator(renderer);
     const { texture } = generator.fromEquirectangular(hdr);
     hdr.dispose();
     generator.dispose();
-    return new Lighting(scene, texture);
+    return new Lighting(scene, texture, (await watch).studioShadow(shadowSize));
   }
 
   /** Expects the camera and the watch in place for this frame. */
   update(rig: Rig, pointer: Pointer, camera: Camera, target: Vector3, watch: Watch) {
-    this.scene.environmentIntensity = rig.env;
+    this.scene.environmentIntensity = rig.env * 1.1; // makes up for what the shadows take
     this.scene.environmentRotation.set(-pointer.y * pointer.strength * TILT, rig.sweep * Math.PI * 2 + pointer.x * pointer.strength * SWING, 0);
-    this.key.intensity = rig.key * 1.6;
-    this.rim.intensity = rig.key * 1.1;
+    this.studio.light.intensity = 0.26 + rig.key * 0.12;
+    this.rim.intensity = rig.key * 0.45;
     watch.facing(this.normal);
     // A glint shows where the surface mirrors the lamp towards the eye. So the lamp goes on the mirrored
     // line of sight above the point under the cursor, and the glint lands under the cursor at any angle.
@@ -75,11 +74,23 @@ export class Lighting {
       .addScaledVector(ray, height).addScaledVector(normal, -2 * ray.dot(normal) * height);
     this.lamp.intensity = pointer.strength * (1 - rig.drawn) * BRIGHT * height * height;
 
+    watch.shade(this.studio, rig, camera, facing < 0, this.lamp.position, pointer.strength);
+
     this.shadow.material.opacity = rig.shadow * 0.62;
     this.shadow.visible = rig.shadow > 0.001;
   }
 
+  /** Prepares the next frame to draw every shadow there is. */
+  warm() {
+    this.studio.warm();
+  }
+
+  set shadowSize(size: number) {
+    this.studio.resize(size);
+  }
+
   dispose() {
+    this.studio.dispose();
     this.environment.dispose();
     this.shadow.geometry.dispose();
     this.shadow.material.map?.dispose();

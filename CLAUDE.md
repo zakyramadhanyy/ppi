@@ -139,12 +139,12 @@ Satu canvas tetap di belakang halaman. Teks tetap berupa HTML asli di depannya. 
 
 | # | Adegan | Copy (contoh) | Porsi scroll |
 |---|---|---|---|
-| 1 | Pembuka | Time, composed. | 0–12% |
-| 2 | Dial | Read in silence. | 12–28% |
-| 3 | Case | Drawn to the tenth. | 28–46% |
-| 4 | Mesin | The part no one sees. | 46–70% |
-| 5 | Di tangan | At home on the wrist. | 70–86% |
-| 6 | Penutup | Yours to wind. | 86–100% |
+| 1 | Pembuka | Made to *outlast the moment.* | 0–12% |
+| 2 | Dial | Every hour, *in its place.* | 12–28% |
+| 3 | Case | Shaped by *restraint.* | 28–46% |
+| 4 | Mesin | Beauty, *beneath the surface.* | 46–70% |
+| 5 | Di tangan | At ease *on the wrist.* | 70–86% |
+| 6 | Penutup | Yours, *in time.* | 86–100% |
 
 **1. Pembuka.** Garis konstruksi menggambar lingkaran, sumbu, dan pembagian 12 jam. Jam asli muncul tepat dari garis itu, lalu garis memudar.
 
@@ -164,11 +164,11 @@ Cadangan tanpa model tangan: foto pergelangan yang disediakan pengguna, atau mak
 **Warna awal.** Sesuaikan dengan logam jam setelah audit.
 
 ```css
---bordeaux: #3d0c18;  --porcelain: #ffffff;
---rose-gold: #e9bba6; --graphite: #241417;
+--espresso: #0e0d0b;  --umber: #1d1815;   --bronze: #492b20;
+--copper: #c98f6b;    --sand: #d5c0a8;    --ivory: #faf0dc;
 ```
 
-**Tipografi.** Judul: Marcellus. Teks dan angka: Hanken Grotesk. Maksimal 4 ukuran teks.
+**Tipografi.** Judul: Bodoni Moda, satu bagian miring. Teks dan angka: Hanken Grotesk. Maksimal 4 ukuran teks.
 
 **Copy.**
 - Satu label dan satu kalimat pendek per adegan. Kalimat maksimal 6 kata.
@@ -312,6 +312,12 @@ gsap.ticker.lagSmoothing(0);
 
 **Cahaya mengikuti kemiringan HP (23 Desember 2026):** `src/scripts/tilt.ts` membaca arah gravitasi dari sensor dan mengisi `Pointer` yang sama dengan kursor; kilau lari ke sisi yang terangkat, seperti gelembung waterpas. Posisi netral mengikuti cara HP dipegang. Sensor hanya terbuka di halaman https. Tombol "Tilt for light" (`watch.tilt`) hanya muncul bila sensor diam dan browser menyediakan permintaan izin (iPhone). `tools/phone/serve.py` kini juga melayani https di port 4324 dengan sertifikat buatan sendiri di `build/phone-certificate/`.
 
-**Restyle moodboard (23 Desember 2026, branch `moodboard-restyle`):** hanya latar, teks, dan UI; 3D dikunci. Warna dan font di brief (espresso, umber, bronze, copper, sand, ivory; Bodoni Moda + Hanken Grotesk) menggantikan bagian 8. Adegan 1 dan 3 selesai dan menunggu penilaian; adegan 2, 4, 5, 6, navigasi, dan footer belum. Latar dan teks kecil mengikuti scroll lewat `src/scripts/backdrop.ts`, bukan lewat timeline adegan. `public/stills` kini tanpa latar (`tools/capture_clear.py`). Pembuktian jam tidak berubah: `build/restyle/shoot.py` dan `compare.py`.
+**Restyle moodboard (23 Desember 2026, branch `moodboard-restyle`):** hanya latar, teks, dan UI; 3D dikunci. Warna dan font di brief (espresso, umber, bronze, copper, sand, ivory; Bodoni Moda + Hanken Grotesk) menggantikan bagian 8. Keenam adegan selesai; menunggu penilaian pengguna. Judul berada di ruang kosong di samping jam, tidak lagi raksasa di belakangnya. `view.light`, `glowX/Y`, dan `edge` di `state.ts` masih dianimasikan timeline, tetapi tidak lagi dipakai untuk latar. Latar dan teks kecil mengikuti scroll lewat `src/scripts/backdrop.ts`, bukan lewat timeline adegan. `public/stills` kini tanpa latar (`tools/capture_clear.py`). Pembuktian jam tidak berubah: `build/restyle/shoot.py` dan `compare.py`.
+
+**Nama di dial, cahaya, dan bayangan (23 Desember 2026):** atas permintaan pengguna, kunci 3D pada restyle dibuka untuk pekerjaan ini. Tulisan PATEK PHILIPPE / GENEVE kini huruf 3D timbul di dial: bentuknya diukur dari foto resmi di `tools/signature.py`, dipasang oleh `gl/signature.ts`, model GLB tidak berubah. Nama itu merek terdaftar: sebelum situs dipublikasikan tanpa izin, ubah `signature` di `watch.ts` menjadi `false`, lalu buat ulang gambar (`tools/capture_clear.py` dan `tools/capture.py details`), karena gambar di `public/` ikut memuat nama itu. Lampu utama dan satu peta bayangan untuk seluruh jam ada di `gl/studio-shadow.ts` (menggantikan `hand-shadow.ts`); bayangannya juga meredupkan pantulan environment, karena logam nyaris tidak menampakkan bayangan lampu biasa. `DEPTH`, `PLACE`, dan `SOFT` mengatur rasanya. Arah lampu mengikuti kamera. Mesin hanya ikut menjatuhkan bayangan saat terlihat. Bayangan di dinding (`rig.shadow`) menyala di adegan 3 dan 6. Bila perangkat lambat, ukuran peta bayangan turun setelah pixel ratio.
+
+**Pelat utama mesin (23 Desember 2026):** dibuat ulang di `main_plate()` pada `tools/movement.py` karena yang lama balok gelap bertempel sisa foto. Kini kerangka baja dengan lubang tembus sampai sisi depan (`through()`), ceruk roda lebih dalam, tiang sekrup, jembatan kecil di pusat, dan rumah balance. Motif poles melingkar dihitung di shader (`grained` di `gl/finish.ts`), bukan gambar. Letak lubang, tiang, dan rubi mengikuti foto; rusuk, ceruk di bawah rotor, dan bagian yang tertutup jembatan adalah rekonstruksi. Material mesin dua sisi, karena terlihat juga dari balik lubang. Model 3,99 MB.
+
+**Tanpa suara (23 Desember 2026):** bunyi jarum dan detak sempat dibuat, lalu dihapus atas keputusan pengguna. Jangan menambahkan suara tanpa diminta.
 
 Perintah: `npm run dev` (kembangkan), `npm run build`, `npm run preview`, `npm test`, `tools/build_assets.sh` (bangun ulang model).

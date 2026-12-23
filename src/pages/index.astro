@@ -37,7 +37,7 @@ import { layers, parts, SCREENS, watch } from "../content/watch";
   </head>
   <body>
     <Header />
-    <div class="ground" aria-hidden="true"><i class="glow"></i><i class="halo"></i><i class="paper"></i></div>
+    <div class="ground" aria-hidden="true"><i class="halo"></i><i class="warm"></i><i class="paper"></i></div>
     <main style={`--screens: ${SCREENS}`}>
       <div class="hero-model" aria-hidden="true">{watch.model}</div>
       <Scene id="opening" level="h1" />
@@ -51,7 +51,6 @@ import { layers, parts, SCREENS, watch } from "../content/watch";
     </main>
     <canvas class="stage" aria-hidden="true"></canvas>
     <svg class="drawing" aria-hidden="true"></svg>
-    <div class="edge" aria-hidden="true"></div>
     <p class="hint" aria-hidden="true"><i></i>{watch.scroll}</p>
     <button class="tilt" type="button" hidden>{watch.tilt}</button>
     <div class="progress" aria-hidden="true"><i></i></div>

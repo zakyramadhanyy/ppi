@@ -1,18 +1,20 @@
 import {
-  Box3, BufferGeometry, Color, EdgesGeometry, Group, Mesh, MeshStandardMaterial, Object3D, Plane, Texture, Vector3,
+  Box3, BufferGeometry, Color, EdgesGeometry, Group, Mesh, MeshStandardMaterial, Object3D, Plane, Quaternion, Texture, Vector3,
 } from "three";
-import type { WebGLRenderer } from "three";
+import type { Camera, WebGLRenderer } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
+import { watch as content } from "../../content/watch";
 import type { Almanac } from "../almanac";
 import type { Rig } from "../state";
 import { Calendar } from "./calendar";
 import { finish } from "./finish";
-import { HandShadow } from "./hand-shadow";
 import { Mechanism, type Layer } from "./mechanism";
+import { signature } from "./signature";
+import { StudioShadow } from "./studio-shadow";
 import { Strap, type StrapData } from "./strap";
 
 const NAMES = [
@@ -46,11 +48,14 @@ export class Watch {
   private readonly solidPlane = new Plane(new Vector3(0, -1, 0), 100);
   private readonly linePlane = new Plane(new Vector3(0, 1, 0), 100);
   private readonly edges: LineSegments2[] = [];
-  private readonly handShadow: HandShadow;
   private readonly mechanism: Mechanism;
   private readonly calendar: Calendar;
   private layers = 0;
   private readonly strap: Strap;
+  private readonly centre = new Vector3();
+  private readonly spot = new Vector3();
+  private readonly size = new Vector3();
+  private readonly turned = new Quaternion();
   private pending: { mesh: Mesh; angle: number }[] = [];
 
   private constructor(model: Object3D) {
@@ -62,6 +67,7 @@ export class Watch {
       if (!found) throw new Error(`Missing part: ${name}`);
       return found;
     };
+    if (content.signature) signature(piece("dial"));
     this.strap = new Strap(model.userData.strap as StrapData, {
       top: piece("strap_top"), bottom: piece("strap_bottom"), buckle: piece("buckle"), bar: piece("buckle_bar"),
     });
@@ -89,7 +95,6 @@ export class Watch {
     const part = (name: PartName) => this.parts.get(name)!;
     this.mechanism = new Mechanism(part("movement"));
     this.calendar = new Calendar(part("dial"));
-    this.handShadow = new HandShadow(this.body, part("dial"), [part("hand_hour"), part("hand_minute"), ...this.calendar.hands], DIAL_FACE);
     this.cloth = cloth;
     this.lineMaterial = new LineMaterial({ color: new Color("#e9bba6"), linewidth: 1, transparent: true, opacity: 0.75 });
     this.lineMaterial.clippingPlanes = [this.linePlane];
@@ -168,7 +173,6 @@ export class Watch {
     const level = 5.2 - rig.drawn * 10.4;
     this.solidPlane.constant = rig.drawn <= 0 ? 100 : level;
     this.linePlane.constant = rig.drawn <= 0 ? -100 : -level;
-    this.handShadow.update(rig.apart, rig.drawn);
     const drawing = rig.drawn > 0;
     for (const line of this.edges) line.visible = drawing;
   }
@@ -184,9 +188,15 @@ export class Watch {
     return this.project(out.set(0, 0, behind ? -0.4 : DIAL_FACE), "movement");
   }
 
-  /** The shadow of the hands falls away from the lamp. */
-  light(lamp: Vector3, strength: number) {
-    this.handShadow.aim(lamp, strength);
+  studioShadow(size: number) {
+    return new StudioShadow(this.root, this.parts.get("movement")!, size);
+  }
+
+  /** The shadows follow the pose of the watch and fall away from the lamp. */
+  shade(studio: StudioShadow, rig: Rig, camera: Camera, behind: boolean, lamp: Vector3, strength: number) {
+    this.project(this.centre.set(0, 0, 0));
+    this.body.matrixWorld.decompose(this.spot, this.turned, this.size);
+    studio.update(rig, camera, this.centre, this.turned, behind, this.parts.get("hand_minute")!.rotation.z, lamp, strength);
   }
 
   /** World position of a point given in watch coordinates; `part` follows the exploded offset. */
@@ -213,7 +223,6 @@ export class Watch {
   }
 
   dispose() {
-    this.handShadow.dispose();
     this.strap.dispose();
     this.root.traverse((o) => {
       if (!(o instanceof Mesh)) return;
@@ -225,7 +234,7 @@ export class Watch {
   }
 }
 
-/** Height of the sheet that catches the shadow of the hands, just above the subdials, in cm. */
+/** Height of the face of the dial, just above the subdials, in cm. */
 const DIAL_FACE = 0.358;
 const DRAWN = new Set(["lit_mesin_belakang_roda", "mesin_baja", "mesin_baja_gelap", "mesin_kuningan", "mesin_balans"]);
 const TUMBLE_AXIS = new Vector3(0.86, 0.5, 0.1).normalize();

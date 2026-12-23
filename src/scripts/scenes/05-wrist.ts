@@ -12,7 +12,7 @@ export function wrist(kit: Kit) {
     .set(word, { visibility: "visible" }, t + 0.58)
     .to(rig, { part: 1, duration: 1.2, ease: "power1.inOut" }, t + 0.85)
     .fromTo(view, { wristGlow: 0 }, { wristGlow: 1, duration: 0.5 }, t + 1.35);
-  rise(kit, find("[data-scene=wrist] .lead"), t + 1.5, t + 3.6);
+  rise(kit, find("[data-scene=wrist] .lead"), t + 1.5, t + 2.95);
   tl.to(view, { light: 1, duration: 0.5, ease: "power1.inOut" }, t + 2.05)
     .to(view, { wristGlow: 0, duration: 0.35 }, t + 2.05)
     .fromTo(rig, { oy: -1.15 }, { oy: 0, duration: 1, ease: "power3.out", immediateRender: false }, t + 2.1)

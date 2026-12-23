@@ -1,4 +1,4 @@
-import { DataTexture, Float32BufferAttribute, FloatType, Mesh, RGBAFormat, Vector2, Vector3 } from "three";
+import { DataTexture, Float32BufferAttribute, FloatType, Mesh, MeshDepthMaterial, RGBAFormat, Vector2, Vector3 } from "three";
 import type { MeshStandardMaterial, Object3D } from "three";
 import type { Rig } from "../state";
 
@@ -217,7 +217,7 @@ export class Strap {
   private attach(part: Object3D, row: 1 | 2, names: Set<string>, swings = false) {
     // Compression scaled the node; the bend works in watch coordinates, so undo that first.
     part.updateMatrix();
-    const own = new Map<MeshStandardMaterial, MeshStandardMaterial>();
+    const own = new Map<MeshStandardMaterial, { material: MeshStandardMaterial; depth: MeshDepthMaterial }>();
     const v = new Vector3();
     const hinge = (this.data.hingeAt / this.total) * (this.count - 1);
     part.traverse((o) => {
@@ -236,7 +236,8 @@ export class Strap {
       o.geometry.setAttribute("along", new Float32BufferAttribute(along, 1));
       o.frustumCulled = false;
       if (!own.has(plain)) own.set(plain, this.bending(plain, row, swings));
-      o.material = own.get(plain)!;
+      o.material = own.get(plain)!.material;
+      o.customDepthMaterial = own.get(plain)!.depth;
     });
     part.position.set(0, 0, 0);
     part.scale.set(1, 1, 1);
@@ -247,7 +248,7 @@ export class Strap {
     const material = source.clone();
     const { data } = this;
     const still = new Vector2(1, 0);
-    material.onBeforeCompile = (shader) => {
+    const bend = (shader: { uniforms: Record<string, { value: unknown }>; vertexShader: string }, depth: boolean) => {
       Object.assign(shader.uniforms, {
         strapLine: { value: this.texture }, strapSlack: this.slack, strapRow: { value: row },
         strapStep: { value: this.total / (this.count - 1) }, strapBar: { value: new Vector2(data.bar, data.rise) },
@@ -255,39 +256,51 @@ export class Strap {
         strapBare: source.name === "anyaman" ? (row === 1 ? this.bareTop : this.bareTail) : { value: 0 },
       });
       shader.vertexShader = shader.vertexShader
-        .replace("#include <common>", `#include <common>
-          attribute float along;
-          uniform highp sampler2D strapLine;
-          uniform float strapSlack, strapStep, strapBare;
-          uniform int strapRow;
-          uniform vec2 strapBar, strapHinge, strapLift;
-          vec4 strapAt( int row ) {
-            int i = int( along );
-            return mix( texelFetch( strapLine, ivec2( i, row ), 0 ), texelFetch( strapLine, ivec2( min( i + 1, textureSize( strapLine, 0 ).x - 1 ), row ), 0 ), fract( along ) );
-          }
-          // The tail climbs onto the upper half just before the bar, wherever along the tail that is.
-          float strapRise( float t ) { return strapBar.y * smoothstep( -0.98, -0.206, t ); }`)
+        .replace("#include <common>", `#include <common>${PARS}`)
         .replace("#include <color_vertex>", `#include <color_vertex>
           #if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )
             vColor.rgb = mix( vColor.rgb, max( vColor.rgb, vec3( 0.95 ) ), strapBare );
           #endif`)
-        .replace("#include <beginnormal_vertex>", `#include <beginnormal_vertex>
-          vec4 was = strapAt( 0 );
-          vec4 now = strapAt( strapRow );
-          vec2 e0 = normalize( was.zw );
-          vec2 e1 = normalize( now.zw );
-          vec2 turnBy = vec2( dot( e0, e1 ), e0.x * e1.y - e0.y * e1.x );
-          mat2 turn = mat2( turnBy.x, turnBy.y, -turnBy.y, turnBy.x );
-          mat2 lift = mat2( strapLift.x, strapLift.y, -strapLift.y, strapLift.x );
-          objectNormal.yz = turn * ( lift * objectNormal.yz );`)
-        .replace("#include <begin_vertex>", `#include <begin_vertex>
-          transformed.yz = now.xy + turn * ( strapHinge + lift * ( transformed.yz - strapHinge ) - was.xy );
-          if ( strapRow == 2 ) {
-            float t = strapBar.x - along * strapStep;
-            transformed.yz += vec2( -e1.y, e1.x ) * ( strapRise( t - strapSlack ) - strapRise( t ) );
-          }`);
+        .replace("#include <begin_vertex>", `${depth ? TURN : ""}
+          #include <begin_vertex>${MOVE}`)
+        .replace("#include <beginnormal_vertex>", depth ? "$&" : `#include <beginnormal_vertex>${TURN}
+          objectNormal.yz = turn * ( lift * objectNormal.yz );`);
     };
+    material.onBeforeCompile = (shader) => bend(shader, false);
     material.customProgramCacheKey = () => "strap";
-    return material;
+    // The shadow has to bend the same way.
+    const depth = new MeshDepthMaterial();
+    depth.onBeforeCompile = (shader) => bend(shader, true);
+    depth.customProgramCacheKey = () => "strap-depth";
+    return { material, depth };
   }
 }
+
+const PARS = /* glsl */ `
+  attribute float along;
+  uniform highp sampler2D strapLine;
+  uniform float strapSlack, strapStep, strapBare;
+  uniform int strapRow;
+  uniform vec2 strapBar, strapHinge, strapLift;
+  vec4 strapAt( int row ) {
+    int i = int( along );
+    return mix( texelFetch( strapLine, ivec2( i, row ), 0 ), texelFetch( strapLine, ivec2( min( i + 1, textureSize( strapLine, 0 ).x - 1 ), row ), 0 ), fract( along ) );
+  }
+  // The tail climbs onto the upper half just before the bar, wherever along the tail that is.
+  float strapRise( float t ) { return strapBar.y * smoothstep( -0.98, -0.206, t ); }`;
+
+const TURN = /* glsl */ `
+  vec4 was = strapAt( 0 );
+  vec4 now = strapAt( strapRow );
+  vec2 e0 = normalize( was.zw );
+  vec2 e1 = normalize( now.zw );
+  vec2 turnBy = vec2( dot( e0, e1 ), e0.x * e1.y - e0.y * e1.x );
+  mat2 turn = mat2( turnBy.x, turnBy.y, -turnBy.y, turnBy.x );
+  mat2 lift = mat2( strapLift.x, strapLift.y, -strapLift.y, strapLift.x );`;
+
+const MOVE = /* glsl */ `
+  transformed.yz = now.xy + turn * ( strapHinge + lift * ( transformed.yz - strapHinge ) - was.xy );
+  if ( strapRow == 2 ) {
+    float t = strapBar.x - along * strapStep;
+    transformed.yz += vec2( -e1.y, e1.x ) * ( strapRise( t - strapSlack ) - strapRise( t ) );
+  }`;

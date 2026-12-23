@@ -13,8 +13,6 @@ export class Interface {
   private readonly wristWord = need("[data-scene=wrist] .rest");
   private readonly glass = need(".glass");
   private readonly bar = need(".bar");
-  private readonly glow = need(".ground .glow");
-  private readonly edge = need(".edge");
   private readonly progress = need(".progress");
   private readonly written = new Map<HTMLElement, Map<string, string>>();
   frameWidth = 0;
@@ -43,10 +41,7 @@ export class Interface {
 
     // Page-wide values: only the few that many elements share.
     this.set(this.bar, "--mark", mix(1, this.markSmall, view.mark).toFixed(5));
-    this.set(this.glow, "--gx", `${view.glowX.toFixed(1)}%`);
-    this.set(this.glow, "--gy", `${view.glowY.toFixed(1)}%`);
     this.set(this.bar, "--veil", view.veil.toFixed(3));
-    this.set(this.edge, "opacity", view.edge.toFixed(3));
     this.set(this.progress, "--p", progress.toFixed(5));
 
     // The word comes from the right, passes behind the watch and rests at the left, clear of it.
@@ -54,7 +49,7 @@ export class Interface {
     this.set(this.caseWord, "opacity", view.wordFade.toFixed(3));
     this.set(this.caseWord, "visibility", view.wordX < 1 && view.wordFade > 0 ? "visible" : "hidden");
     this.set(this.caseWord, "--glow", view.wordGlow.toFixed(3));
-    this.set(this.wristWord, "transform", `translate(-50%, calc(-54% + ${view.wristY.toFixed(2)}vh))`);
+    this.set(this.wristWord, "transform", `translateY(${view.wristY.toFixed(2)}vh)`);
     this.set(this.wristWord, "--glow", view.wristGlow.toFixed(3));
 
     // The frame is a clip, so growing it never moves the layout.

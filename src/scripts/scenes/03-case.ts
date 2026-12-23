@@ -9,6 +9,8 @@ export function theCase(kit: Kit) {
     .fromTo(view, { circle: 0 }, { circle: 1, duration: 0.8, ease: calm }, t + 0.7)
     .to(view, { frameDraw: 1, duration: 0.8, ease: calm }, t + 0.9)
     .to(rig, { yaw: 360, duration: 3.1, ease: "sine.inOut" }, t + 1)
+    // The wall behind the watch is bright now, so the watch throws a shadow on it.
+    .to(rig, { shadow: 1, duration: 0.7 }, t + 0.7)
     .to(rig, { wind: 1, duration: 3.4, ease: "sine.inOut" }, t + 1)
     .to(view, { wordX: 0, duration: 1.5, ease: "power3.out" }, t + 1.2);
   rise(kit, find("[data-scene=case] .lead"), t + 0.9, t + 6.7);
@@ -25,7 +27,7 @@ export function theCase(kit: Kit) {
     .to(view, { wordS: 0, duration: 0.8, ease: calm }, t + 4.2);
 
   // The window: each close view arrives, rests, and moves on
-  tl.to(view, { slides: 1, duration: 0.5, ease: "power1.inOut" }, t + 4.35).to(rig, { watch: 0, duration: 0.4 }, t + 4.45);
+  tl.to(view, { slides: 1, duration: 0.5, ease: "power1.inOut" }, t + 4.35).to(rig, { watch: 0, shadow: 0, duration: 0.4 }, t + 4.45);
   const step = 0.42;
   for (let i = 1; i < details.length; i++) {
     tl.to(view, { index: i, duration: step * 0.72, ease: calm }, t + 5 + (i - 1) * step);

@@ -5,6 +5,7 @@ import type { Pointer } from "../pointer";
 import type { Rig } from "../state";
 import { Curtain } from "./curtain";
 import { Lighting } from "./lighting";
+import { shadeReflections } from "./studio-shadow";
 import { highlightRollOff } from "./tone";
 import { Watch } from "./watch";
 
@@ -23,24 +24,31 @@ export class Stage {
     private readonly quality: Quality,
   ) {
     this.resize();
-    quality.onChange = () => this.resize();
+    quality.onChange = () => {
+      this.lighting.shadowSize = quality.shadowSize;
+      this.resize();
+    };
   }
 
   static async create(canvas: HTMLCanvasElement, quality: Quality, onProgress: (ratio: number) => void) {
     const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
+    shadeReflections();
     renderer.toneMapping = highlightRollOff();
     renderer.localClippingEnabled = true;
     renderer.shadowMap.enabled = true;
     renderer.autoClear = false;
     renderer.setClearColor(0, 0);
     const scene = new Scene();
+    const loading = Watch.load("/models/watch.glb", onProgress);
     const [watch, lighting] = await Promise.all([
-      Watch.load("/models/watch.glb", onProgress),
-      Lighting.load(renderer, scene, "/models/studio.hdr"),
+      loading, Lighting.load(renderer, scene, "/models/studio.hdr", loading, quality.shadowSize),
     ]);
     scene.add(watch.root);
     const stage = new Stage(renderer, scene, watch, lighting, new Curtain(watch.cloth), quality);
     await watch.compile(renderer, () => renderer.compileAsync(scene, stage.camera));
+    // One hidden frame with every part casting: otherwise the first shadow of the movement stops the scroll.
+    lighting.warm();
+    renderer.render(scene, stage.camera);
     stage.curtain.warm(renderer);
     return stage;
   }
@@ -77,7 +85,6 @@ export class Stage {
     this.watch.update(rig, userYaw, now, almanac);
     this.place(rig);
     this.lighting.update(rig, pointer, this.camera, this.target, this.watch);
-    this.watch.light(this.lighting.lamp.position, pointer.strength);
     this.renderer.clear();
     this.watch.root.visible = rig.watch > 0.001;
     this.renderer.render(this.scene, this.camera);

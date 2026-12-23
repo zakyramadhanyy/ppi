@@ -112,14 +112,14 @@ def textures(top, edge):
     return small(plate, 2), small(floor, 3)
 
 
-def build(edge):
-    """edge: outline in px. Returns parts like movement.build, plus the two pictures.
+def build(edge, holes):
+    """edge: outline in px; holes: openings that go right through the movement. Returns parts like movement.build, plus the two pictures.
 
     The wheels in SHARED are not built again: the model shows the mesh of the back a second time, mirrored."""
     M = lambda: m.Mesh(True)
     plate, wall, floor, steel, dark, brass, ruby = (M() for _ in range(7))
     slab = lambda mesh, shape, z, thick, bevel=2.: m.slab(mesh, wall, shape, z, thick, bevel)
-    slab(floor, edge.buffer(-4), FLOOR, .008, 1.)
+    slab(floor, edge.buffer(-4).difference(holes.buffer(3)).buffer(-4).buffer(4, 6).simplify(.35), FLOOR, .008, 1.)
     slab(plate, main_plate(edge), PLATE, .034, 3.)
 
     # Winding stem towards the crown

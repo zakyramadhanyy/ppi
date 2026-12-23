@@ -7,7 +7,8 @@ All positions are read from the photo at double size (PX), 1728 x 1716 pixels.
 import cv2
 import mapbox_earcut as earcut
 import numpy as np
-from shapely.geometry import MultiPolygon, Point, Polygon, box
+from shapely.affinity import rotate
+from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box
 from shapely.ops import unary_union
 from skimage.measure import find_contours
 
@@ -16,7 +17,7 @@ SX, SY = .336, .3384                    # texture width and height per cm
 TAU = 2 * np.pi
 
 # Depth of each layer in cm; more negative is closer to the caseback.
-ROTOR, BRIDGE, UPPER, MIDDLE, LOWER, PLATE, DEEP, FLOOR = -.446, -.402, -.352, -.326, -.300, -.272, -.256, -.236
+ROTOR, BRIDGE, UPPER, MIDDLE, LOWER, PLATE, DEEP, FLOOR = -.446, -.402, -.352, -.326, -.300, -.272, -.250, -.212
 
 # Wheel centres (px), teeth and pitch radius (px).
 HUB = (1229, 848)
@@ -42,7 +43,8 @@ METALS = {
     'mesin_baja': ((.62, .605, .58), .34), 'mesin_baja_gelap': ((.36, .345, .325), .36),
     'mesin_poles': ((.80, .785, .76), .16), 'mesin_kuningan': ((.62, .47, .24), .34), # Values must differ from the others, or compression merges the materials and the names are lost
     'mesin_pegas': ((.30, .29, .275), .38), 'mesin_balans': ((.82, .80, .77), .18),
-    'mesin_dasar': ((.05, .048, .045), .5), 'mesin_baja_terang': ((.70, .685, .66), .27), 'mesin_rubi': ((.26, .012, .03), .1),
+    # Finished with overlapping round brush marks by the site; the plate, and the bottom of its recesses
+    'mesin_pelat': ((.56, .55, .53), .33), 'mesin_alas': ((.36, .35, .34), .38), 'mesin_baja_terang': ((.70, .685, .66), .27), 'mesin_rubi': ((.26, .012, .03), .1),
 }
 
 
@@ -108,45 +110,6 @@ def rotor_shape():
     n = np.array([-d[1], d[0]])          # towards the weight
     far = Polygon([a - d * 900, b + d * 900, b + d * 900 + n * 1500, a - d * 900 + n * 1500])
     return unary_union([Point(HUB).buffer(ROTOR_R, 128).intersection(far), Point(HUB).buffer(93, 48)])
-
-
-def plate_photo(photo, bridge):
-    """The photo without everything that now exists as geometry above it."""
-    base = photo.astype(np.float32)
-    mask = np.zeros((H, W), np.uint8)
-    cv2.fillPoly(mask, [np.array(rotor_shape().buffer(8).exterior.coords).round().astype(np.int32)], 1)
-    # Under the weight: the visible half of the recess, turned by half a turn
-    m = cv2.getRotationMatrix2D(HUB, 180, 1)
-    turned = cv2.warpAffine(base, m, (W, H))
-    under = (mask > 0) & disc(HUB, 412)
-    base[under] = turned[under] * .8
-    grain = graining()
-    hide = bridge.astype(bool)
-    for c, _, r, *_ in WHEELS.values():
-        if c != WHEELS['gear_brass'][0]:
-            hide |= disc(c, r + MODULE + 1)
-    hide |= disc(WHEELS['gear_barrel'][0], 342)
-    # Once the bridges are off, scraps of photo between them would read as damage: keep only the
-    # winding recess, the balance and the wheels between them.
-    hide |= ~(disc(HUB, 416) | disc(BALANCE[0], 258) | disc((790, 1136), 135))
-    keep = cv2.GaussianBlur(1 - hide.astype(np.float32), (0, 0), 1.2)[..., None]
-    base = base * keep + grain * (1 - keep)
-    # A turned edge where a wheel sinks into the detail that stays
-    for n in ('gear_rotor', 'gear_reverser', 'gear_reverser2'):
-        ring = np.zeros((H, W), np.float32)
-        cv2.circle(ring, WHEELS[n][0], int(WHEELS[n][2] + MODULE + 2), 1., 5, cv2.LINE_AA)
-        base = base * (1 - .75 * ring[..., None]) + 176 * .75 * ring[..., None]
-    # Balance: take out the ring and its arms, keep what lies underneath a little darker
-    c, r = BALANCE
-    ring = (disc(c, r + 8) & ~disc(c, r - 26)).astype(np.uint8)
-    for x, y, q in ((868, 1235, 42), (700, 1395, 40), (725, 1348, 42), (897, 1583, 32), (1065, 1385, 34)):
-        ring |= disc((x, y), q).astype(np.uint8)
-    base = np.where((ring > 0)[..., None], grain, base)
-    dim = cv2.GaussianBlur((disc(c, r)).astype(np.float32), (0, 0), 5)[..., None]
-    base *= 1 - .2 * dim
-    # Contact shade next to the bridges
-    shade = cv2.GaussianBlur(bridge.astype(np.float32), (0, 0), 14)[..., None]
-    return np.clip(base * (1 - .22 * shade), 0, 255).astype(np.uint8)
 
 
 # ---- shapes ----------------------------------------------------------------------------------
@@ -274,6 +237,115 @@ def next_phase(ca, na, pa, cb, nb):
     return line + np.pi - TAU / nb * (.5 - p)
 
 
+# ---- main plate ------------------------------------------------------------------------------
+
+WELL = 262.                              # recess of the balance
+SCREWS = ((607, 226), (936, 177), (1396, 399), (181, 772), (328, 1043), (252, 1198), (565, 1506), (1244, 1413))
+STUDS = ((1500, 570), (757, 968), (1345, 318), (1075, 1545), (642, 1535), (1545, 1115), (1470, 1262))
+ESCAPE = ((905, 1318), 205.)             # brass wheel below the balance
+LINK = ((668, 1168), 88.)
+
+
+def path(points, width):
+    return LineString(points).buffer(width / 2, 16)
+
+
+def through(edge):
+    """Openings that go right through. The photo shows the studio in every corner beside the wells, so the
+    plate is a skeleton: a frame, a rim round each well, and ribs that carry the pillars of the bridges."""
+    solid = [sinks().buffer(24), Point(HUB).buffer(438, 96), Point(BALANCE[0]).buffer(WELL + 24, 96), Point(LINK[0]).buffer(LINK[1] + 40)]
+    solid += [Point(c).buffer(54, 24) for c in SCREWS] + [Point(c).buffer(32, 24) for c in STUDS]
+    solid += [Point(WHEELS['gear_winding'][0]).buffer(80, 32), box(700, 90, 1120, 320), box(560, 880, 900, 1240)]
+    solid += [path(q, 36) for q in ([(181, 772), (60, 772)], [(328, 1043), (60, 1043)], [(252, 1198), (60, 1198)], [(565, 1506), (565, 1700)], [(565, 1506), (640, 1400)],
+                                    [(607, 226), (607, 60)], [(1396, 399), (1700, 399)], [(1244, 1413), (1700, 1413)], [(1244, 1413), (1244, 1700)],
+                                    [(1244, 1413), (1130, 1413)], [(1345, 318), (1345, 60)], [(1470, 1262), (1700, 1262)], [(330, 1480), (180, 1640)], [(420, 1390), (330, 1480)])]
+    seen = edge.buffer(-44).difference(unary_union(solid)).buffer(-10).buffer(10, 8)
+    return unary_union([q for q in pieces(seen) if q.area > 2400])
+
+
+def pointed(c, teeth, r, depth):
+    """Wheel with pointed, leaning teeth."""
+    a = np.array([(i + t) * TAU / teeth for i in range(teeth) for t in (0., .42, .62)])
+    q = np.tile([r, r - depth, r - depth], teeth)
+    return Polygon(np.c_[c[0] + q * np.cos(a), c[1] + q * np.sin(a)])
+
+
+def main_plate(edge, gold):
+    """The plate and everything screwed to it. Returns its parts and the openings that go right through."""
+    face, floor, wall, steel, dark, brass, collar, ruby = (Mesh() for _ in range(8))
+    def lay(mesh, shape, z, thick, bevel=2., neck=0.):
+        """`neck`: drop everything narrower than twice this, which the bevel would turn inside out."""
+        if neck:
+            shape = shape.buffer(-neck).buffer(2 * neck, 6).buffer(-neck, 6)
+        slab(mesh, wall, shape.simplify(.35), z, thick, bevel)
+    at = lambda c, r, n=24: Point(c).buffer(r, n)
+    holes = through(edge)
+    well = unary_union([at(BALANCE[0], WELL, 96), at(LINK[0], LINK[1] + 16)])
+    winding = at(HUB, 416, 96)
+    # The lower bearing of the balance reaches in from the side
+    arm = unary_union([at(BALANCE[0], 66), path([BALANCE[0], (1190, 1402)], 78)]).buffer(16).buffer(-16, 8)
+    well = well.difference(arm)
+    sunk = unary_union([sinks().difference(winding.buffer(8)), well.difference(winding.buffer(8))]).difference(at(WHEELS['gear_winding'][0], 66)).intersection(edge.buffer(-36)).buffer(-6).buffer(6, 8)
+    # Kidney-shaped recesses under the winding weight; they stay clear of the three posts there
+    kidney = [at(HUB, 352, 72).difference(at(HUB, 150, 48)).intersection(Polygon([HUB, *[(HUB[0] + 600 * np.cos(q), HUB[1] + 600 * np.sin(q)) for q in np.radians(np.linspace(a, b, 9))]]))
+              for a, b in ((-48, 8), (20, 66), (80, 92))]
+    kidney = unary_union(kidney).buffer(-24).buffer(24, 8)
+    lay(face, edge.difference(unary_union([holes, sunk, gold, kidney])), PLATE, .03, 4., 7.)
+    lay(floor, edge.buffer(-4).difference(holes.buffer(3)), FLOOR, .010, 1., 4.)
+
+    # Winding: a turned step round the recess, and the cock that carries the middle wheel
+    lay(face, winding.difference(at(HUB, 392, 96)).intersection(edge.buffer(-30)).difference(unary_union([holes, sunk]).buffer(2)), PLATE - .010, .011, 3., 5.)
+    cock = [at((910, 693), 56), at((878, 878), 74), at((928, 1063), 52), at((1148, 623), 60),
+            path([(910, 693), (965, 780), (962, 960), (928, 1063)], 40), path([(910, 693), (1000, 625), (1148, 623)], 40), path([(878, 878), (960, 878)], 60)]
+    lay(face, unary_union(cock).buffer(14).buffer(-14, 8), PLATE - .012, .013, 3.)
+    for c in ((910, 693), (928, 1063), (1148, 623)):
+        lay(collar, at(c, 34).difference(at(c, 17)), PLATE - .017, .006, 2.5)
+        lay(steel, at(c, 15, 24), PLATE - .016, .006, 3.)
+    lay(collar, at((878, 878), 32).difference(at((878, 878), 18)), PLATE - .017, .006, 2.5)
+    lay(ruby, at((878, 878), 17, 28), PLATE - .015, .006, 2.)
+
+    # Every axis of the train runs in a jewel
+    for n in ('gear_barrel', 'gear_centre', 'gear_third', 'gear_fourth', 'gear_seconds'):
+        c = WHEELS[n][0]
+        lay(face, at(c, 66), FLOOR - .010, .010, 3.)
+        lay(collar, at(c, 44).difference(at(c, 17, 28)), FLOOR - .018, .010, 3.)
+        lay(ruby, at(c, 16, 28), FLOOR - .014, .008, 2.)
+
+    # Pillars that carry the bridges, each with its threaded hole; as wide as the wheels beside them allow
+    for c in SCREWS:
+        room = min(np.hypot(c[0] - w[0][0], c[1] - w[0][1]) - (338 if n == 'gear_barrel' else w[2] + MODULE) for n, w in WHEELS.items())
+        r = min(38., room - 5)
+        if r > 14:
+            lay(face, at(c, r).difference(at(c, r * .45, 24)), BRIDGE + .040, PLATE - BRIDGE - .038, 3.)
+            lay(dark, at(c, r * .45, 24), PLATE - .03, .005, 1.)
+    for i, c in enumerate(STUDS):
+        slot = rotate(box(c[0] - 30, c[1] - 2.6, c[0] + 30, c[1] + 2.6), 40 + i * 67, origin=c)
+        lay(steel, at(c, 22, 28).difference(slot), PLATE - .010, .011, 3.)
+
+    # Under the balance: brass wheel, the lever and the cock with its two screws
+    c, r = ESCAPE
+    lay(brass, pointed(c, 34, r, 20).difference(windows(c, 60, 142, 4, 30, .4)).intersection(at(BALANCE[0], WELL - 6, 96)), FLOOR - .020, .012, 2.)
+    lay(brass, toothed(LINK[0], 26, LINK[1]).difference(at(LINK[0], 20)), FLOOR - .024, .012, 2.)
+    lay(steel, at(LINK[0], 19, 28), FLOOR - .030, .016, 3.)
+    turn = np.radians(np.linspace(196, 72, 26))
+    arc = np.c_[BALANCE[0][0] + 150 * np.cos(turn), BALANCE[0][1] + 150 * np.sin(turn)]
+    lay(face, unary_union([path(arc, 62), at((728, 1350), 50), path([(728, 1350), arc[0]], 56)]).buffer(10).buffer(-10, 8), PLATE - .006, .018, 3.)
+    lay(collar, at((728, 1350), 30).difference(at((728, 1350), 13)), PLATE - .012, .007, 2.5)
+    lay(ruby, at((728, 1350), 12, 24), PLATE - .010, .006, 2.)
+    for i, q in enumerate(((783, 1510), (862, 1550))):
+        slot = rotate(box(q[0] - 30, q[1] - 2.8, q[0] + 30, q[1] + 2.8), 60 + i * 50, origin=q)
+        lay(steel, at(q, 23, 28).difference(slot), PLATE - .015, .010, 3.)
+    lay(collar, at(BALANCE[0], 46).difference(at(BALANCE[0], 17)), PLATE - .007, .008, 3.)
+    lay(ruby, at(BALANCE[0], 16, 28), PLATE - .004, .005, 2.)
+    # Posts of the winding wheels
+    for n, r in (('gear_rotor', 54), ('gear_reverser', 40), ('gear_reverser2', 40), ('gear_winding', 34)):
+        c = WHEELS[n][0]
+        lay(face, at(c, r + 26).difference(at(c, r + 8)), PLATE - .008, .009, 3.)
+        lay(collar, at(c, r * .62), PLATE - .050, .051, 4.)
+    return [('mesin_poles', wall), ('mesin_pelat', face), ('mesin_alas', floor), ('mesin_baja_terang', collar), ('mesin_baja_terang', steel),
+            ('mesin_baja_gelap', dark), ('mesin_kuningan', brass), ('mesin_rubi', ruby)], holes
+
+
 # ---- assembly --------------------------------------------------------------------------------
 
 def wheel(name, phase):
@@ -321,7 +393,7 @@ def build(photo, outline):
     big = cv2.resize(photo, (W, H), interpolation=cv2.INTER_CUBIC)
     bridge, empty = separate(big)
     edge_px = Polygon(np.c_[(.5 - outline[:, 0] * SX) * W, (.5 - outline[:, 1] * SY) * H]).buffer(-2)
-    top, side, wall, plate, floor = Mesh(), Mesh(), Mesh(), Mesh(), Mesh(True)
+    top, side = Mesh(), Mesh()
     # Crumbs cut off by the edge would float in the air once the layer lifts
     whole = [p for p in pieces(polygons(bridge).intersection(edge_px)) if p.area > 6000]
     slab(top, side, MultiPolygon(whole), BRIDGE, .036, 3.)
@@ -330,19 +402,9 @@ def build(photo, outline):
     gold = ((warm[..., 0] - warm[..., 2] > 20) & disc((915, 885), 150)).astype(np.uint8)
     gold[disc((878, 878), 34)] = 0
     gold = cv2.morphologyEx(cv2.morphologyEx(gold, cv2.MORPH_CLOSE, np.ones((13, 13))), cv2.MORPH_OPEN, np.ones((9, 9)))
-    winding = Point(HUB).buffer(416, 96)
-    open_ = unary_union([polygons(gold, 2.5, 500), sinks().difference(winding.buffer(6))]).buffer(-4).buffer(4, 8)
-    slab(plate, wall, edge_px.difference(open_), PLATE, .03, 3.)
-    # Every axis of the train runs in a jewel
-    collar, ruby = Mesh(), Mesh()
-    for n in ('gear_barrel', 'gear_centre', 'gear_third', 'gear_fourth', 'gear_seconds'):
-        c = Point(WHEELS[n][0])
-        slab(collar, wall, c.buffer(44, 40).difference(c.buffer(17, 28)), FLOOR - .012, .012, 3.)
-        slab(ruby, wall, c.buffer(16, 28), FLOOR - .008, .008, 2.)
-    # Dark plate at the bottom, so no opening looks through to the flat back of the dial
-    slab(floor, wall, edge_px.buffer(-4), FLOOR, .008, 1.)
+    plate, holes = main_plate(edge_px, polygons(gold, 2.5, 500))
 
-    parts = {'movement': (None, [('mesin_poles', wall), ('pelat', plate), ('dasar_muka', floor), ('mesin_baja_terang', collar), ('mesin_rubi', ruby)], None),
+    parts = {'movement': (None, plate, None),
              'bridge': (None, [('foto', top), ('mesin_poles', side)], None)}       # lifts off as one layer
     phase = dict.fromkeys(WHEELS, 0.)
     for a, b in (('gear_rotor', 'gear_reverser'), ('gear_rotor', 'gear_reverser2'), ('gear_reverser', 'gear_winding')):
@@ -353,7 +415,6 @@ def build(photo, outline):
     face, edge = Mesh(True), Mesh()
     slab(face, edge, rotor_shape().simplify(.3), ROTOR, .042, 4.)
     parts['rotor'] = (HUB, [('foto', face), ('mesin_poles', edge)], dict(drive='rotor', rate=1.))
-    small = lambda q: cv2.resize(q, (photo.shape[1], photo.shape[0]), interpolation=cv2.INTER_AREA)
     import movement_front
-    front, pictures = movement_front.build(edge_px)
-    return parts, front, small(plate_photo(big, bridge)), pictures
+    front, pictures = movement_front.build(edge_px, holes)
+    return parts, front, pictures

@@ -4,29 +4,41 @@
  */
 interface Tone {
   at: number;
-  /** 0 = dark room, 1 = sand and ivory. */
+  /** 0 = dark room, 1 = ivory and sand. */
   light: number;
   /** Warm light behind the watch. */
   halo: number;
+  /** Bronze room. */
+  warm: number;
 }
 
 const TONES: readonly Tone[] = [
-  { at: 0, light: 0, halo: 1 },
-  { at: 4.5, light: 0, halo: 1 },
-  { at: 5.6, light: 0, halo: 0 },
+  { at: 0, light: 0, halo: 1, warm: 0 },
+  { at: 4.5, light: 0, halo: 1, warm: 0 },
+  { at: 5.6, light: 0, halo: 0, warm: 0 },
   // The camera is still close to the dial while the room turns bright.
-  { at: 12.3, light: 0, halo: 0 },
-  { at: 13.1, light: 1, halo: 0 },
+  { at: 12.3, light: 0, halo: 0, warm: 0 },
+  { at: 13.1, light: 1, halo: 0, warm: 0 },
   // The last close view grows over the page while the room turns dark again.
-  { at: 19.25, light: 1, halo: 0 },
-  { at: 19.75, light: 0, halo: 0 },
+  { at: 19.25, light: 1, halo: 0, warm: 0 },
+  { at: 19.75, light: 0, halo: 0, warm: 0 },
+  // Changes behind the closed cloth.
+  { at: 29.9, light: 0, halo: 0, warm: 0 },
+  { at: 30.1, light: 0, halo: 0, warm: 1 },
+  { at: 35.9, light: 0, halo: 0, warm: 1 },
+  { at: 36.8, light: 1, halo: 0, warm: 1 },
+  { at: 99, light: 1, halo: 0, warm: 1 },
 ];
-const LAST = TONES[TONES.length - 1]!.at;
 
 const CAPTIONS = [
   { selector: "[data-scene=opening] :is(.label, .support)", from: 1.2, to: 4.1 },
+  { selector: "[data-scene=dial] .support", from: 5.3, to: 6.6 },
   { selector: "[data-scene=case] .label", from: 12.9, to: 18.7 },
   { selector: "[data-scene=case] .support", from: 13.6, to: 18.7 },
+  { selector: "[data-scene=movement] .support", from: 20.6, to: 27.9 },
+  { selector: "[data-scene=wrist] .label", from: 30.8, to: 32.8 },
+  { selector: "[data-scene=wrist] .support", from: 31.4, to: 33.8 },
+  { selector: "[data-scene=closing] :is(.label, .support)", from: 37.2, to: 99 },
 ] as const;
 const FADE = 0.4;
 
@@ -45,23 +57,17 @@ export class Backdrop {
     this.root.style.setProperty(name, text);
   }
 
-  /** `rest` is the light the later scenes ask for themselves. */
-  update(t: number, rest: number) {
-    let light = rest;
-    let halo = 0;
-    if (t < LAST) {
-      const i = Math.max(1, TONES.findIndex((tone) => tone.at > t));
-      const a = TONES[i - 1]!;
-      const b = TONES[i]!;
-      const k = smooth(clamp((t - a.at) / (b.at - a.at)));
-      light = a.light + (b.light - a.light) * k;
-      halo = a.halo + (b.halo - a.halo) * k;
-    }
+  update(t: number) {
+    const i = Math.max(1, TONES.findIndex((tone) => tone.at > t));
+    const a = TONES[i - 1]!;
+    const b = TONES[i]!;
+    const k = smooth(clamp((t - a.at) / (b.at - a.at)));
+    const light = a.light + (b.light - a.light) * k;
     this.set("--light", light);
     // Words change colour where dark and light text read equally well, never grey on grey.
     this.set("--ink-share", smooth(clamp((light - 0.455) / 0.03)));
-    this.set("--halo", halo);
-    this.set("--corner", t < LAST ? 0 : smooth(clamp((t - LAST) / 0.6)));
+    this.set("--halo", a.halo + (b.halo - a.halo) * k);
+    this.set("--warm", a.warm + (b.warm - a.warm) * k);
 
     for (const c of this.captions) {
       const shown = Math.round(1000 * Math.min(clamp((t - c.from) / FADE), clamp((c.to + FADE - t) / FADE))) / 1000;

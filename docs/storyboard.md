@@ -4,6 +4,19 @@ Status: **disetujui dan sudah dibangun** (22 Desember 2026). Gambar di bawah dia
 
 ![Semua adegan](storyboard/overview.webp)
 
+## Gaya moodboard (23 Desember 2026)
+
+Berlaku menggantikan warna, font, dan copy di bagian bawah dokumen ini. Kamera, gerak, dan waktu scroll tidak berubah.
+
+| # | Latar | Judul | Letak judul |
+|---|---|---|---|
+| 1 | Espresso, cahaya bronze di belakang jam | Made to *outlast the moment.* | Kiri atas ke kanan bawah |
+| 2 | Espresso polos | Every hour, *in its place.* | Mengapit jam |
+| 3 | Ivory ke sand | Shaped by *restraint.* | Kiri atas |
+| 4 | Espresso, hampir hitam | Beauty, *beneath the surface.* | Panel kiri |
+| 5 | Bronze ke umber | At ease *on the wrist.* | Kiri atas |
+| 6 | Ivory ke sand | Yours, *in time.* | Kiri atas |
+
 ## Yang dipelajari dari referensi
 
 **oryzo.ai** (diukur di 1440 x 810)

@@ -27,6 +27,8 @@ export interface Specification {
 export const watch = {
   brand: "BRAND",
   model: "MODEL",
+  /** The maker's name on the 3D dial. A registered trademark: turn off before publishing without permission. */
+  signature: true,
   description: "One watch, in six scenes.",
   scroll: "Scroll",
   action: "Enquire",
@@ -42,11 +44,11 @@ export const SCREENS = 39;
 
 export const scenes: readonly Scene[] = [
   { id: "opening", label: "Origin", lead: "Made to", rest: "outlast the moment.", support: "One watch, seen slowly, from the outside in.", start: 0, rest_at: 0, alt: "The watch from the front" },
-  { id: "dial", label: "Dial", lead: "Read", rest: "in silence.", start: 4.8, rest_at: 6.2, alt: "The blue dial, close" },
+  { id: "dial", label: "Dial", lead: "Every hour,", rest: "in its place.", support: "Day, date, month and moon, each with room to breathe.", start: 4.8, rest_at: 6.2, alt: "The blue dial, close" },
   { id: "case", label: "Case", lead: "Shaped by", rest: "restraint.", support: "Straight edges, brushed surfaces, and nothing that asks for attention.", start: 12, rest_at: 14.6, alt: "The case, turned to the side" },
-  { id: "movement", label: "Movement", lead: "The part", rest: "no one sees.", start: 19.6, rest_at: 21.9, alt: "The watch taken apart along one axis" },
-  { id: "wrist", label: "Strap", lead: "At home on the", rest: "wrist.", start: 29.3, rest_at: 31.3, alt: "The strap and buckle" },
-  { id: "closing", label: "Yours", lead: "Yours", rest: "to wind.", start: 36, rest_at: 39, alt: "The complete watch" },
+  { id: "movement", label: "Movement", lead: "Beauty,", rest: "beneath the surface.", support: "Every wheel has a task, and none asks to be seen.", start: 19.6, rest_at: 21.9, alt: "The watch taken apart along one axis" },
+  { id: "wrist", label: "Strap", lead: "At ease", rest: "on the wrist.", support: "The strap goes round, the buckle closes, and the watch stays.", start: 29.3, rest_at: 31.3, alt: "The strap and buckle" },
+  { id: "closing", label: "Invitation", lead: "Yours,", rest: "in time.", support: "Turn it slowly, from the dial to the movement.", start: 36, rest_at: 39, alt: "The complete watch" },
 ];
 
 /** Labels of the exploded view, front to back. */

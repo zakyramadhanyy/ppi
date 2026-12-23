@@ -35,7 +35,7 @@ RULES = [
     ('buckle', r'gesper'), ('strap', r'(pin_strap|strap|ekor|cincin|lubang|jahitan|alur_sekrup)'),
     ('case', r''),
 ]
-LATHED = ('mesin_baja', 'mesin_baja_gelap', 'mesin_kuningan', 'mesin_pegas')    # read their axis from the texture coordinates
+LATHED = ('mesin_baja', 'mesin_baja_gelap', 'mesin_kuningan', 'mesin_pegas', 'mesin_pelat', 'mesin_alas')    # the site computes their finish from the texture coordinates
 DROP = r'(gesper_teks|salib_kulit|lambang_crown|papan_nama)'
 
 
@@ -277,7 +277,7 @@ def mechanism(doc, blob, parts, mat, picture):
     photo = CLEAN[m['name']](np.array(image(doc, blob, doc['textures'][m['pbrMetallicRoughness']['baseColorTexture']['index']]['source']).convert('RGB')))
     v = picture[0][:, :2]
     outline = np.array(movement.Polygon(v).convex_hull.exterior.coords)[:-1]
-    built, front, plate, (face, floor) = movement.build(photo, outline)
+    built, front, (face, floor) = movement.build(photo, outline)
 
     def add(value):
         doc['materials'].append(value)
@@ -286,14 +286,6 @@ def mechanism(doc, blob, parts, mat, picture):
     # Half the baked light of the old flat picture: bevels and wheels now bring their own
     m['emissiveFactor'] = [.45] * 3
     index = {'foto': mat}
-    doc['images'].append(dict(pixels=Image.fromarray(plate)))
-    doc['textures'].append(dict(source=len(doc['images']) - 1))
-    below = json.loads(json.dumps(m))
-    below['name'] = 'mesin_pelat'
-    for holder, key in ((below['pbrMetallicRoughness'], 'baseColorTexture'), (below, 'emissiveTexture')):
-        if key in holder:
-            holder[key]['index'] = len(doc['textures']) - 1
-    index['pelat'] = add(below)
     for name, (colour, rough) in movement.METALS.items():
         index[name] = add(dict(name=name, pbrMetallicRoughness=dict(baseColorFactor=[*colour, 1.], metallicFactor=1., roughnessFactor=rough)))
     for name, picture, metal, rough in (('muka', face, 1., .36), ('dasar_muka', floor, 1., .45)):
@@ -376,7 +368,7 @@ def regroup(doc, blob):
             back = (mat, p)
         if name.startswith('mesin_dari_depan'):
             del parts['movement'][mat]
-            parts.setdefault('movement', {}).setdefault(names.index('bingkai'), []).append(rim(p, .012, -.384))
+            parts.setdefault('movement', {}).setdefault(names.index('bingkai'), []).append(rim(p, .012, -.268))
     turning = mechanism(doc, blob, parts, *back) | calendar(doc, blob, parts, face)
     merged = {}
     for g, mats in parts.items():
