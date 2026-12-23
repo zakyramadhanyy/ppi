@@ -1,6 +1,6 @@
 # Audit asset (Tahap 1)
 
-Diperiksa 22 Desember 2026. File: `output/aset/jam.glb`, dibuat oleh `buat_jam.py`.
+Diperiksa 22 Desember 2026. File: `output/aset/jam.glb`, dibuat oleh `builder/buat_jam.py`.
 
 ## Ringkasan
 

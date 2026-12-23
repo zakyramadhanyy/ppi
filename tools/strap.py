@@ -13,7 +13,7 @@ PIVOT = (117 * UNIT, 23.5)      # buckle hinge: along the strap, and builder uni
 SWINGING = ('gesper', 'gesper_palang')
 
 
-# The path the source strap was built on (buat_jam.py, strap): y and z in builder units, lug to lug.
+# The path the source strap was built on (builder/buat_jam.py, strap): y and z in builder units, lug to lug.
 PATH = [(203, -16), (219, -36), (244, -64), (263, -87), (283, -112), (298, -140), (305, -172), (306, -210), (301, -255),
         (287, -305), (261, -360), (222, -412), (170, -457), (105, -491), (35, -511), (-40, -521), (-115, -521),
         (-190, -512), (-256, -491), (-312, -459), (-355, -418), (-382, -370), (-392, -320), (-385, -274),

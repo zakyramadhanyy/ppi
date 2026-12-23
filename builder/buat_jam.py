@@ -1,4 +1,4 @@
-"""Bangun model 3D jam: python buat_jam.py"""
+"""Bangun model 3D jam: python builder/buat_jam.py"""
 import argparse
 import functools
 import io
@@ -17,7 +17,7 @@ from jam import tekstur as T
 from jam.geometri import (balok, batang, ccw, cincin, gerigi, haluskan, ke_x,
                           lingkaran, loft, persegi, sisipkan)
 
-AKAR = Path(__file__).resolve().parent
+AKAR = Path(__file__).resolve().parents[1]  # project root: foto/ and output/ live there
 DIAGONAL_MM = 45.0              # data resmi 5840P: 45 mm diukur dari arah jam 10 ke jam 4
 SKALA = DIAGONAL_MM / 436 / 1000   # satuan kerja -> meter; 436 = jarak yang sama di foto depan
 gabung = trimesh.util.concatenate

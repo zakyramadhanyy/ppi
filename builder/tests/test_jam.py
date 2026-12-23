@@ -1,4 +1,4 @@
-"""Jalankan: python -m unittest discover tests"""
+"""Jalankan: python -m unittest discover -s builder/tests"""
 import sys
 import unittest
 from pathlib import Path
