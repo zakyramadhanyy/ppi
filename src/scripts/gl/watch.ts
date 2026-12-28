@@ -96,7 +96,7 @@ export class Watch {
     this.mechanism = new Mechanism(part("movement"));
     this.calendar = new Calendar(part("dial"));
     this.cloth = cloth;
-    this.lineMaterial = new LineMaterial({ color: new Color("#e9bba6"), linewidth: 1, transparent: true, opacity: 0.75 });
+    this.lineMaterial = new LineMaterial({ color: new Color("#bcd0f2"), linewidth: 1, transparent: true, opacity: 0.75 });
     this.lineMaterial.clippingPlanes = [this.linePlane];
     this.lineMaterial.clipping = true;
   }

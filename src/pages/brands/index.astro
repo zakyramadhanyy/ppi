@@ -1,0 +1,13 @@
+---
+import BrandCards from "../../components/BrandCards.astro";
+import Invite from "../../components/Invite.astro";
+import PageHead from "../../components/PageHead.astro";
+import { brandWords } from "../../content/company";
+import Page from "../../layouts/Page.astro";
+---
+
+<Page title={brandWords.title}>
+  <PageHead title={brandWords.title} intro={brandWords.intro} />
+  <section class="block dark flush" data-tone="dark" aria-label={brandWords.title}><BrandCards level="h2" /></section>
+  <Invite />
+</Page>

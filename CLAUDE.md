@@ -320,4 +320,22 @@ gsap.ticker.lagSmoothing(0);
 
 **Tanpa suara (23 Desember 2026):** bunyi jarum dan detak sempat dibuat, lalu dihapus atas keputusan pengguna. Jangan menambahkan suara tanpa diminta.
 
+**Tata letak mengikuti format-3.co (28 Desember 2026, branch `format-layout`):** atas permintaan pengguna, susunan, ukuran, dan gerak halaman utama mengikuti https://format-3.co/ sedekat mungkin, dengan kode sendiri. Logo, teks, foto, video, ikon, dan font mereka (Söhne) tidak disalin; jangan membuat ulasan, penghargaan, atau klien karangan. Ini menggantikan acuan Oryzo di bagian 1, warna dan font di bagian 8, serta gaya moodboard. Tetap Astro, halaman utama saja. Model, material, cahaya, dan bayangan jam tidak diubah.
+- Warna: hitam, putih, aksen biru dial. Font: Mona Sans, lebar 125% untuk judul.
+- Selesai, menunggu penilaian: header dengan panel lebar (`Header.astro`, `menu.ts`, `header.css`; isinya `menu` di `watch.ts`, tiap tautan menuju momen di timeline lewat `data-at`), hero (`HeroFoot.astro`, `scenes/01-opening.ts`), dan jendela 3D yang membesar (`WINDOW` di `backdrop.ts`, memotong latar dan canvas dengan tepi yang sama). Adegan 2-6 memakai gerak lama dengan warna baru.
+- Selesai, menunggu penilaian: sembilan bagian di bawah film (`Kinds`, `Stories`, `Words`, `PartGrid`, `Closeups`, `Notes`, `Invite`, `Footer`; gaya di `sections.css`). Semua teksnya di `src/content/sections.ts`; angka di sana dihitung dari model atau kalender, bukan spesifikasi. `sections.ts` mengubah posisi scroll menjadi gerak; `reading.ts` memuat bagian yang tetap jalan tanpa 3D (detail, catatan, jam dunia).
+- Gambar bagian itu dibuat dari model 3D: `tools/capture_sections.py` (`drawings` dan `clips`, perlu dev server). Klip digambar ke canvas oleh `clip.ts`: elemen video 25 fps di halaman membuat Chrome mengunci seluruh halaman ke 30 fps.
+- Render 3D berhenti saat film tertutup bagian lain (`sections.covered`, dari tinggi `<main>`), jadi skrip gambar tidak boleh menyembunyikan `<main>` dengan `display: none`.
+- Tautan jarak jauh memotong lewat layar hitam (`cut` di `experience.ts`). Header pergi saat scroll turun dan kembali saat naik.
+- Total muatan 9,08 MB dari batas 10 MB, bila seluruh halaman dilihat.
+
+**Company profile (28 Desember 2026, branch `format-layout`):** atas permintaan pengguna, situs ini menjadi company profile beberapa halaman. Ini menggantikan "satu halaman, satu jam" di bagian 1 dan "halaman utama saja" di paragraf atas. Menunggu penilaian.
+- Sitemap: `/`, `/brands` (dropdown), `/brands/<slug>`, `/about`, `/services`, `/contact`, dan `sitemap.xml`. Header, footer, dan sitemap dibangun dari `pages` dan `brands` di `src/content/company.ts`.
+- Semua isi perusahaan ada di `company.ts`. Nilai `null` tampil sebagai `TODO(...)` lewat `Fill.astro`; isi nilainya, tandanya hilang. Jangan mengarang profil, tim, alamat, atau layanan.
+- Film 3D hanya di Home (`<main data-film>`, `main.ts`). Halaman lain memakai `page.ts` dan `motion.ts` (Lenis dan `Sections`) tanpa Three.js. Semua halaman memakai `src/layouts/Page.astro`; gayanya di `company.css`.
+- Bagian tentang jam (`Kinds`, `Stories`, `Making`, `PartGrid`, `Closeups`, `Notes`, jam dunia) pindah ke `/brands/brand-1`. Tautan ke momen film memakai `moment()` di `sections.ts`: `/?at=<layar>#<adegan>`. Atribut `data-at` dan menu lama di `watch.ts` sudah tidak ada.
+- Formulir kontak belum punya tujuan: tidak mengirim apa pun dan mengatakannya. `indexable: false` menahan mesin pencari sampai isinya asli. Domain untuk `sitemap.xml` dari `SITE_URL` atau dari Vercel.
+- Nama perusahaan: PPC. Logo dari pengguna di `public/logo.png` (59 x 42 px, putih), dipakai sebagai mask `.logo` di `header.css` agar warnanya mengikuti teks; ikon tab `public/icon.png` dibuat darinya. Jangan tampilkan lebih tinggi dari 42 px sampai ada SVG.
+- Ukuran jam pada tampilan utuh diatur `whole()` dan `ROOM` di `state.ts`; ukuran di HP tidak ikut berubah.
+
 Perintah: `npm run dev` (kembangkan), `npm run build`, `npm run preview`, `npm test`, `tools/build_assets.sh` (bangun ulang model).

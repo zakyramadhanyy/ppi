@@ -1,0 +1,14 @@
+---
+import Fill from "./Fill.astro";
+interface Props {
+  title: string;
+  intro: string | null;
+}
+const { title, intro } = Astro.props;
+---
+
+<section class="page-head dark" data-tone="dark">
+  <h1>{title}</h1>
+  <div class="page-intro"><p class="large"><Fill value={intro} name="introduction" /></p><slot /></div>
+  <slot name="picture" />
+</section>

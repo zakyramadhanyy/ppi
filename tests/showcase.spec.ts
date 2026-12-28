@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { Almanac, moonPhase } from "../src/scripts/almanac";
 import { open, scrollTo, state } from "./helpers";
 
@@ -35,7 +35,6 @@ test("reloading in the middle keeps the scene", async ({ page }) => {
   await page.reload();
   await page.waitForSelector("html[data-ready]");
   await expect.poll(async () => (await state(page)).apart).toBeCloseTo(before.apart!, 2);
-  await expect(page.locator('[data-goto="movement"]')).toHaveAttribute("aria-current", "");
 });
 
 test("the hands show local time after the dial scene", async ({ page }) => {
@@ -231,6 +230,44 @@ test("the strap opens, goes round, and closes exactly as it was modelled", async
   expect((await bend()).away).toBeLessThan(1e-3);
 });
 
+test("the picture closes to a window and opens to the whole screen", async ({ page }) => {
+  await open(page);
+  const cut = () => page.evaluate(() => [".ground", "canvas.stage"].map((s) => document.querySelector<HTMLElement>(s)!.style.clipPath));
+  await scrollTo(page, 1.5);
+  const [ground, watch] = await cut();
+  expect(ground).toMatch(/^inset\(/);
+  expect(watch).toBe(ground);
+  await expect(page.locator("h1 .lead")).toBeHidden();
+  await scrollTo(page, 3.4);
+  expect(await cut()).toEqual(["none", "none"]);
+  await scrollTo(page, 0);
+  expect(await cut()).toEqual(["none", "none"]);
+  await expect(page.locator("h1 .lead")).toBeVisible();
+});
+
+test("the list of brands opens by mouse and keyboard, and its links lead on", async ({ page }) => {
+  await open(page);
+  const trigger = page.getByRole("button", { name: "Our Brands", exact: true });
+  const panel = page.locator(".bar .panel");
+  await expect(page.locator(".bar").getByRole("link", { name: "Home", exact: true })).toHaveAttribute("aria-current", "page");
+  await trigger.hover();
+  await expect(panel).toBeVisible();
+  await page.mouse.move(700, 700);
+  await expect(panel).toBeHidden();
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  await expect(panel).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await page.keyboard.press("Enter");
+  await panel.getByRole("link", { name: "BRAND 1" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/brands\/brand-1$/);
+  await page.locator(".bar .trigger[data-panel]").click();
+  await expect(page).toHaveURL(/\/brands$/);
+});
+
 test("resizing in the middle leaves no sideways scroll", async ({ page }) => {
   await open(page);
   await scrollTo(page, 16);
@@ -238,28 +275,108 @@ test("resizing in the middle leaves no sideways scroll", async ({ page }) => {
     await page.setViewportSize({ width, height: 760 });
     await page.waitForTimeout(150);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-    expect(await page.evaluate(() => document.querySelector("canvas")!.clientWidth)).toBe(width);
+    expect(await page.evaluate(() => document.querySelector<HTMLCanvasElement>("canvas.stage")!.clientWidth)).toBe(width);
   }
 });
 
 test("the closing scene works with the keyboard", async ({ page }) => {
   await open(page);
-  await page.locator('[data-goto="closing"]').focus();
-  await page.keyboard.press("Enter");
-  const turn = page.getByRole("button", { name: "Case" });
+  await scrollTo(page, 39);
+  const turn = page.getByRole("button", { name: "Case", exact: true });
   await expect(turn).toBeVisible({ timeout: 10_000 });
   await expect(turn).toHaveCSS("opacity", "1");
   await turn.focus();
   await page.keyboard.press("Enter");
   await expect(turn).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("button", { name: "Enquire" }).click();
-  await expect(page.getByRole("status")).toHaveText("Preview only");
+});
+
+const toSection = async (page: Page, selector: string, share = 0) => {
+  await page.evaluate(([s, k]) => {
+    const el = document.querySelector<HTMLElement>(s as string)!;
+    window.scrollTo(0, el.getBoundingClientRect().top + scrollY + (k as number) * (el.offsetHeight - innerHeight));
+  }, [selector, share]);
+  await page.waitForTimeout(500);
+};
+
+test("a link on the brand page lands on its moment of the film, and Home leads back to the start", async ({ page }) => {
+  const problems: string[] = [];
+  page.on("console", (m) => ["error", "warning"].includes(m.type()) && problems.push(m.text()));
+  await page.goto("/brands/brand-1");
+  await page.locator(".part-grid").getByRole("link", { name: "Rotor" }).click();
+  await page.waitForSelector("html[data-ready]");
+  await expect(page.locator("html")).not.toHaveClass(/cutting/);
+  await expect(page).toHaveURL(/\/$/); // cleared, so a reload keeps its own place
+  const film = () => page.evaluate(() => scrollY / (document.querySelector("main")!.offsetHeight - innerHeight));
+  expect((await film()) * 39).toBeCloseTo(25.9, 1);
+  await toSection(page, ".invite");
+  await expect(page.locator("canvas.stage")).toBeHidden(); // the watch rests while nobody can see it
+  await page.locator(".foot-links").getByRole("link", { name: "Home" }).click();
+  await expect.poll(film).toBeLessThan(0.001);
+  await expect(page.locator("canvas.stage")).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
+test("the white section gives the same picture both ways", async ({ page }) => {
+  await open(page);
+  const look = () => page.evaluate(() => [".words-track", ".words-mark", ".words-white"].map((s) => document.querySelector<HTMLElement>(s)!.style.cssText));
+  const stops = [0.05, 0.2, 0.4, 0.8];
+  const forward = [];
+  for (const s of stops) {
+    await toSection(page, ".words", s);
+    forward.push(await look());
+  }
+  await toSection(page, ".foot");
+  for (const [i, s] of [...stops.entries()].reverse()) {
+    await toSection(page, ".words", s);
+    expect(await look(), `at ${s}`).toEqual(forward[i]);
+  }
+});
+
+test("clips are fetched near their card and drawn on it", async ({ page }) => {
+  const fetched: string[] = [];
+  page.on("request", (r) => r.url().endsWith(".webm") && fetched.push(r.url()));
+  await page.goto("/brands/brand-1");
+  await page.waitForTimeout(800);
+  expect(fetched).toEqual([]);
+  await toSection(page, ".story");
+  const canvas = page.locator("[data-clip]").first();
+  await expect(canvas).toHaveCSS("opacity", "1");
+  const picture = () => canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL("image/jpeg", 0.3));
+  const before = await picture();
+  await expect.poll(picture).not.toBe(before);
+  await toSection(page, ".invite");
+  const rest = await picture();
+  await page.waitForTimeout(300);
+  expect(await picture()).toBe(rest);
+  // A video element in the page would hold every frame of it at 30 fps.
+  await expect(page.locator("video")).toHaveCount(0);
+});
+
+test("close views, notes and clocks answer", async ({ page }) => {
+  await page.goto("/brands/brand-1");
+  await toSection(page, ".closeups");
+  await page.getByRole("button", { name: "Next detail" }).click();
+  await expect(page.locator(".closeup.on h3")).toHaveText("Crown");
+  await page.getByRole("button", { name: "Previous detail" }).click();
+  await page.getByRole("button", { name: "Previous detail" }).click();
+  await expect(page.locator(".closeup.on h3")).toHaveText("Movement");
+  await toSection(page, ".notes");
+  await page.getByRole("link", { name: /Why the rotor swings/ }).click();
+  const sheet = page.getByRole("dialog", { name: "Why the rotor swings" });
+  await expect(sheet).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+  const [shown, expected] = await page.evaluate(() => [
+    document.querySelector('[data-zone="Asia/Tokyo"] time')!.textContent,
+    new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Tokyo", hour: "2-digit", minute: "2-digit" }),
+  ]);
+  expect(shown).toBe(expected);
 });
 
 test("a lost graphics context falls back to pictures", async ({ page }) => {
   await open(page);
   await page.evaluate(() => {
-    const gl = document.querySelector("canvas")!.getContext("webgl2")!;
+    const gl = document.querySelector<HTMLCanvasElement>("canvas.stage")!.getContext("webgl2")!;
     gl.getExtension("WEBGL_lose_context")!.loseContext();
   });
   await expect(page.locator("html")).not.toHaveClass(/live/);

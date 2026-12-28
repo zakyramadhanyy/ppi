@@ -1,0 +1,58 @@
+---
+import "@fontsource-variable/mona-sans/wdth.css";
+import "../styles/tokens.css";
+import "../styles/base.css";
+import "../styles/header.css";
+import "../styles/live.css";
+import "../styles/sections.css";
+import "../styles/company.css";
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import { company } from "../content/company";
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** The page carries the 3D film, which needs WebGL and brings its own scroll. */
+  film?: boolean;
+}
+const { title, description = company.description, film = false } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="description" content={description} />
+    {!company.indexable && <meta name="robots" content="noindex" />}
+    <title>{title ? `${title} | ${company.name}` : company.name}</title>
+    <link rel="icon" type="image/png" href="/icon.png" />
+    <link rel="sitemap" href="/sitemap.xml" />
+    <script is:inline define:vars={{ film }}>
+      // Choose the animated page before first paint, so the layout never jumps.
+      document.documentElement.classList.add("js");
+      (function () {
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        if (film) {
+          try {
+            if (!document.createElement("canvas").getContext("webgl2")) return;
+          } catch (e) {
+            return;
+          }
+          // Arriving at a moment of the film: stay black until it is reached.
+          if (new URLSearchParams(location.search).has("at")) document.documentElement.classList.add("cutting");
+        }
+        document.documentElement.classList.add("live");
+      })();
+    </script>
+  </head>
+  <body>
+    <Header film={film} />
+    {film ? <slot /> : <main><slot /></main>}
+    <Footer />
+    <slot name="stage" />
+    {!film && <script src="../scripts/page.ts"></script>}
+  </body>
+</html>

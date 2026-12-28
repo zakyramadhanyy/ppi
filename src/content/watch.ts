@@ -25,15 +25,15 @@ export interface Specification {
 }
 
 export const watch = {
-  brand: "BRAND",
+  brand: "BRAND 1",
   model: "MODEL",
   /** The maker's name on the 3D dial. A registered trademark: turn off before publishing without permission. */
   signature: true,
   description: "One watch, in six scenes.",
-  scroll: "Scroll",
-  action: "Enquire",
-  /** There is no backend yet, so the button says so instead of pretending. */
-  actionNote: "Preview only",
+  /** Next to the visitor's own clock on the first screen. */
+  now: "Your time",
+  menu: "Menu",
+  close: "Close",
   turn: "Turn the watch",
   /** Shown on phones that ask before a page may feel how they are held. */
   tilt: "Tilt for light",
@@ -43,7 +43,7 @@ export const watch = {
 export const SCREENS = 39;
 
 export const scenes: readonly Scene[] = [
-  { id: "opening", label: "Origin", lead: "Made to", rest: "outlast the moment.", support: "One watch, seen slowly, from the outside in.", start: 0, rest_at: 0, alt: "The watch from the front" },
+  { id: "opening", label: "Origin", lead: "Made to", rest: "outlast the moment.", support: "One watch in 3D. Scroll to open it, down to the last wheel.", start: 0, rest_at: 0, alt: "The watch from the front" },
   { id: "dial", label: "Dial", lead: "Every hour,", rest: "in its place.", support: "Day, date, month and moon, each with room to breathe.", start: 4.8, rest_at: 6.2, alt: "The blue dial, close" },
   { id: "case", label: "Case", lead: "Shaped by", rest: "restraint.", support: "Straight edges, brushed surfaces, and nothing that asks for attention.", start: 12, rest_at: 14.6, alt: "The case, turned to the side" },
   { id: "movement", label: "Movement", lead: "Beauty,", rest: "beneath the surface.", support: "Every wheel has a task, and none asks to be seen.", start: 19.6, rest_at: 21.9, alt: "The watch taken apart along one axis" },

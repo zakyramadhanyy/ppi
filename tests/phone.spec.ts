@@ -7,6 +7,11 @@ test("the phone journey fits the screen and stays quiet", async ({ page }) => {
     await scrollTo(page, s);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   }
+  for (const s of [".home-brands", ".words", ".about", ".home-services", ".invite", ".foot"]) {
+    await page.evaluate((q) => document.querySelector(q)!.scrollIntoView(), s);
+    await page.waitForTimeout(150);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), s).toBeLessThanOrEqual(0);
+  }
   expect(problems).toEqual([]);
 });
 
@@ -31,6 +36,16 @@ test("the watch keeps its proportions while the address bar is showing", async (
     return { drawn: canvas.width / canvas.height, shown: box.width / box.height };
   });
   expect(Math.abs(shown / drawn - 1)).toBeLessThan(0.005);
+});
+
+test("the menu fills the phone and leads to a brand", async ({ page }) => {
+  await open(page);
+  await page.getByRole("button", { name: "Menu" }).tap();
+  await expect(page.locator(".bar").getByRole("link", { name: "Contact & Inquiries" })).toBeVisible();
+  await page.getByRole("button", { name: "Our Brands", exact: true }).tap();
+  await page.locator(".bar").getByRole("link", { name: "BRAND 2" }).tap();
+  await expect(page).toHaveURL(/\/brands\/brand-2$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("BRAND 2");
 });
 
 test("a finger does not carry the light", async ({ page }) => {

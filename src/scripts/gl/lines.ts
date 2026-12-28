@@ -49,7 +49,7 @@ export class Lines {
   private readonly layerLabels = layerList.map(label);
 
   constructor(private readonly stage: Stage | null) {
-    this.hero.style.stroke = "var(--bordeaux)";
+    this.hero.style.stroke = "var(--azure)";
   }
 
   private group() {

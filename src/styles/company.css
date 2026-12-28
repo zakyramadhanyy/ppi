@@ -1,0 +1,359 @@
+/* The company pages. They share the blocks of sections.css. */
+.todo {
+  border-bottom: 1px dashed currentColor;
+  font-family: var(--font-text);
+  font-stretch: 100%;
+  letter-spacing: 0;
+}
+
+.blank {
+  display: grid;
+  place-content: center;
+  border: 1px dashed rgb(255 255 255 / 0.24);
+  border-radius: 4px;
+  color: #a4a6ac;
+  font-size: 0.9375rem;
+}
+
+.blank .todo {
+  border: 0;
+}
+
+.blank.wide {
+  min-height: 18rem;
+}
+
+.live :is(.home-brands, .home-services) {
+  position: relative;
+  z-index: 10;
+}
+
+.block.flush {
+  padding-top: 0;
+}
+
+.head-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.head-row .ghost {
+  flex: none;
+  margin: 0;
+  align-self: end;
+}
+
+/* First screen of a page */
+.page-head {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  align-content: end;
+  align-items: end;
+  gap: 2rem;
+  min-height: 76svh;
+  padding: 9rem var(--side) clamp(3.5rem, 6vw, 6rem);
+  background: radial-gradient(60% 90% at 78% 8%, var(--navy), transparent), var(--ink);
+}
+
+.page-head h1 {
+  font: 400 clamp(2.8rem, 7.4vw, 8.5rem) / 1.02 var(--font-display);
+  font-stretch: var(--wide);
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.page-head .ghost {
+  margin-top: 1.6rem;
+}
+
+.page-picture {
+  position: absolute;
+  z-index: -1;
+  right: -6vw;
+  top: 4rem;
+  width: min(74vw, 118svh);
+  height: auto;
+  mask: linear-gradient(#000 62%, transparent 96%);
+}
+
+.page-head:has(.page-picture) {
+  min-height: 100svh;
+}
+
+/* Brands */
+.brand-cards {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: clamp(1rem, 2.2vw, 2rem);
+}
+
+.brand-card {
+  display: block;
+}
+
+.brand-picture {
+  position: relative;
+  display: grid;
+  aspect-ratio: 4 / 5;
+  max-height: 72vh;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--coal);
+}
+
+.brand-picture:has(img) {
+  background: radial-gradient(70% 60% at 50% 45%, #2553a4, #0a1730);
+}
+
+.brand-picture img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 1.2s var(--ease-calm);
+}
+
+.brand-card:hover img {
+  scale: 1.04;
+}
+
+.block .brand-card :is(h2, h3) {
+  margin: 1.4rem 0 0.4rem;
+  font: 400 clamp(1.5rem, 2.2vw, 2.4rem) / 1.2 var(--font-display);
+  font-stretch: var(--wide);
+  letter-spacing: -0.035em;
+}
+
+.brand-open {
+  display: inline-block;
+  margin-top: 1rem;
+  font-size: 0.9375rem;
+}
+
+.brand-card:hover .arrow {
+  translate: 0.25em 0;
+}
+
+/* The call at the end of a page */
+.invite .action {
+  justify-self: center;
+}
+
+.invite:not(:has(.clocks)) {
+  min-height: min(74vh, 42rem);
+}
+
+.foot-base {
+  gap: 1.5rem;
+}
+
+.foot-base a {
+  flex: none;
+}
+
+/* Services */
+.service-list li {
+  display: grid;
+  grid-template-columns: 1.2fr 1.4fr auto;
+  align-items: center;
+  gap: 2rem;
+  padding: 2.2rem 0;
+  border-top: 1px solid var(--hair);
+  scroll-margin-top: 6rem;
+}
+
+.service-list li:last-child {
+  border-bottom: 1px solid var(--hair);
+}
+
+.block .service-list :is(h2, h3) {
+  font: 400 clamp(1.5rem, 2.6vw, 2.8rem) / 1.15 var(--font-display);
+  font-stretch: var(--wide);
+  letter-spacing: -0.035em;
+}
+
+.service-list .ghost {
+  margin: 0;
+}
+
+.steps-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.steps-list li {
+  padding-top: 1.2rem;
+  border-top: 1px solid #000;
+}
+
+.steps-list h3 {
+  margin: 3rem 0 0.6rem;
+  font-size: 1.5rem;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+/* About */
+.aims h2 {
+  margin-bottom: 1.4rem;
+}
+
+.team {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 2.5rem clamp(1rem, 2.2vw, 2rem);
+}
+
+.team .blank {
+  aspect-ratio: 4 / 5;
+}
+
+.team h3 {
+  margin-top: 1.1rem;
+  font-size: 1.25rem;
+  font-weight: 400;
+}
+
+/* Contact */
+.about .facts > div {
+  padding: 1.3rem 0;
+  border-top: 1px solid rgb(0 0 0 / 0.16);
+}
+
+.facts dt {
+  margin-bottom: 0.3rem;
+  color: #6b6d73;
+  font-size: 0.9375rem;
+}
+
+.facts dd {
+  font-size: 1.25rem;
+}
+
+.reach {
+  max-width: 26rem;
+}
+
+.inquiry {
+  display: grid;
+  gap: 1.6rem;
+}
+
+.block .inquiry h2 {
+  font-size: clamp(1.9rem, 3vw, 3rem);
+}
+
+.inquiry .notice {
+  padding: 0.8rem 1rem;
+  border-radius: 4px;
+  background: #e8eefa;
+  color: var(--navy);
+  font-size: 0.9375rem;
+}
+
+.inquiry label {
+  display: grid;
+  gap: 0.4rem;
+  color: #55575d;
+  font-size: 0.9375rem;
+}
+
+.inquiry :is(input, select, textarea) {
+  width: 100%;
+  padding: 0.75rem 0;
+  border: 0;
+  border-bottom: 1px solid #85878d;
+  border-radius: 0;
+  background: none;
+  color: #000;
+  font: inherit;
+  font-size: 1.125rem;
+}
+
+.inquiry select {
+  margin-left: -4px;
+}
+
+.about .reach > div:first-child {
+  padding-top: 0;
+  border: 0;
+}
+
+.inquiry textarea {
+  resize: vertical;
+}
+
+.inquiry :is(input, select, textarea):focus-visible {
+  outline: 2px solid #2553a4;
+  outline-offset: 4px;
+}
+
+.send {
+  justify-self: start;
+  padding: 0.95rem 1.6rem;
+  border-radius: 99rem;
+  background: #000;
+  color: #fff;
+  transition: background-color 0.3s;
+}
+
+.send:hover {
+  background: #2553a4;
+}
+
+.send:disabled {
+  background: #6b6d73;
+  cursor: not-allowed;
+}
+
+.foot-fact {
+  padding: 0.25rem 0;
+}
+
+@media (max-width: 860px) {
+  .page-head {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 62svh;
+    padding-top: 7.5rem;
+  }
+  .page-picture {
+    top: 3.5rem;
+    right: -40vw;
+    width: 180vw;
+  }
+  .brand-cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3rem;
+  }
+  .service-list li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.8rem;
+  }
+  .service-list .ghost {
+    justify-self: start;
+    margin-top: 0.6rem;
+  }
+  .head-row {
+    flex-wrap: wrap;
+    gap: 1.2rem;
+  }
+  .head-row .ghost {
+    align-self: start;
+  }
+}
+
+.foot-line .foot-name {
+  --logo: 2.625rem; /* the file is 42 px tall: larger than this it turns soft */
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+}

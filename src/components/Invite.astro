@@ -1,0 +1,25 @@
+---
+import { contact } from "../content/company";
+import { invite } from "../content/sections";
+interface Props {
+  /** The clocks belong to the watch: on a company page they would read as offices. */
+  clocks?: boolean;
+  topic?: string;
+}
+const { clocks = false, topic } = Astro.props;
+const lines = clocks ? invite.lines : contact.call.lines;
+---
+
+<section class="invite" id="invite" data-tone="dark" aria-labelledby="invite-title">
+  <div class="invite-main">
+    <canvas class="dots" aria-hidden="true"></canvas>
+    <p class="eyebrow">{clocks ? invite.label : contact.call.label}</p>
+    <h2 id="invite-title">{lines.map((l) => <span>{l} </span>)}</h2>
+    <a class="action pill" href={topic ? `/contact?topic=${topic}` : "/contact"}>{contact.call.link}<i class="arrow" aria-hidden="true">→</i></a>
+  </div>
+  {clocks && (
+    <ul class="clocks">
+      {invite.cities.map((c) => <li data-zone={c.zone}><span>{c.name}</span><time></time><small></small></li>)}
+    </ul>
+  )}
+</section>

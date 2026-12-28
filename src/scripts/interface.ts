@@ -2,18 +2,14 @@ import type { View } from "./state";
 
 /** Writes the HTML side of the scene: layers, giant words, frame, gallery. */
 export class Interface {
-  private readonly root = document.documentElement;
   private readonly window = need(".window");
   private readonly cards = need(".cards");
   private readonly slides = [...document.querySelectorAll<HTMLElement>(".window .slide")];
   private readonly card = [...document.querySelectorAll<HTMLElement>(".card")];
-  private readonly mark = need(".wordmark");
   private readonly caseWord = need("[data-scene=case] .rest");
-  private markSmall = 0.1;
   private readonly wristWord = need("[data-scene=wrist] .rest");
   private readonly glass = need(".glass");
   private readonly bar = need(".bar");
-  private readonly progress = need(".progress");
   private readonly written = new Map<HTMLElement, Map<string, string>>();
   frameWidth = 0;
   frameHeight = 0;
@@ -27,11 +23,7 @@ export class Interface {
     el.style.setProperty(name, value);
   }
 
-  resize() {
-    this.markSmall = (1.25 * parseFloat(getComputedStyle(this.root).fontSize)) / parseFloat(getComputedStyle(this.mark).fontSize);
-  }
-
-  update(view: View, progress: number) {
+  update(view: View) {
     const w = window.innerWidth;
     const h = window.innerHeight;
     const unit = Math.min(h, w * 1.25);
@@ -39,10 +31,7 @@ export class Interface {
     this.frameWidth = mix(Math.min(view.frameW * unit, w * 0.84), w, view.full);
     this.frameHeight = mix(view.frameH * unit, h, view.full);
 
-    // Page-wide values: only the few that many elements share.
-    this.set(this.bar, "--mark", mix(1, this.markSmall, view.mark).toFixed(5));
     this.set(this.bar, "--veil", view.veil.toFixed(3));
-    this.set(this.progress, "--p", progress.toFixed(5));
 
     // The word comes from the right, passes behind the watch and rests at the left, clear of it.
     this.set(this.caseWord, "transform", `translateX(${(view.wordX * 1.08 * w).toFixed(1)}px)`);

@@ -1,17 +1,29 @@
 /**
+ * Room around the watch where it is seen whole: the camera stands this much further back on a wide screen.
+ * A tall screen keeps the distance it had (2.4 is the most that `place` in gl/stage.ts backs away there).
+ */
+const ROOM = 1.32;
+export const whole = (dist: number, fit = 1, room = ROOM) => ({
+  dist: dist * room,
+  fit: ((1 + 1.4 * fit) / room - 1) / 1.4,
+});
+
+/**
  * Every value the scroll can change. Scenes tween these plain numbers on one master timeline;
  * the stage and the interface read them once per frame. No property belongs to two animations.
  */
 export const rig = {
   // Camera, spherical around a target (cm, degrees)
-  dist: 17, az: 0, el: 0, fov: 24,
+  dist: whole(20).dist, az: 0, el: 0, fov: 24,
   tx: 0, ty: 0, tz: 0,
   /** Tilt of the camera in degrees, on wide screens only: a long strap lies along the long side. */
   roll: 0,
   /** Shift of the picture, as a fraction of the viewport. */
-  ox: 0, oy: 0,
+  ox: 0, oy: 0.04,
+  /** The same shift, on tall screens only, where the title stands above the watch. */
+  low: 0,
   /** How strongly the camera backs away on narrow screens. */
-  fit: 1,
+  fit: whole(20).fit,
   // Watch
   yaw: 0, tumble: 0, lean: 0, pivot: 0,
   apart: 0, behind: 0, strap: 0,
@@ -36,7 +48,6 @@ export const rig = {
 
 export const view = {
   light: 1,
-  mark: 0,
   glowX: 0, glowY: 100,
   edge: 0,
   /** Giant line: 1 = waiting at the right, 0 = centred. */

@@ -1,0 +1,10 @@
+---
+/** Shows a value from company.ts, or a visible mark while the owner has not supplied it. */
+interface Props {
+  value: string | null | undefined;
+  name: string;
+}
+const { value, name } = Astro.props;
+---
+
+{value ?? <span class="todo">TODO({name})</span>}

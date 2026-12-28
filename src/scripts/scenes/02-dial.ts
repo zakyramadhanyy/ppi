@@ -1,11 +1,12 @@
 import { scenes } from "../../content/watch";
+import { whole } from "../state";
 import { calm, letters, rise, type Kit } from "./kit";
 
 /** The title comes into focus above the watch, then the camera goes down to the dial, and on to the calendar. */
 export function dial(kit: Kit) {
   const { tl, rig, view, find } = kit;
   const t = scenes[1]!.start;
-  tl.to(rig, { dist: 19, oy: -0.13, pivot: 0, duration: 0.9, ease: calm }, t);
+  tl.to(rig, { ...whole(19), oy: -0.02, low: -0.11, pivot: 0, duration: 0.9, ease: calm }, t);
   rise(kit, find("[data-scene=dial] .label"), t + 0.25, t + 1.95);
   letters(kit, find("[data-scene=dial] .lead"), t + 0.3, t + 1.8, 0.5);
   letters(kit, find("[data-scene=dial] .rest"), t + 0.5, t + 1.9, 0.7);
@@ -13,7 +14,7 @@ export function dial(kit: Kit) {
     .to(view, { edge: 0, duration: 0.7 }, t + 2.3)
     // Twelve turns of the minute hand are one turn of the hour hand, so both end on time.
     .to(rig, { turns: 0, duration: 2.6, ease: "power2.inOut" }, t + 0.7)
-    .to(rig, { dist: 5.9, az: 14, el: -24, tx: 0.05, ty: -0.05, tz: 0.3, oy: 0, fit: 0.45, env: 0.7, duration: 1.7, ease: calm }, t + 1.7)
+    .to(rig, { dist: 5.9, az: 14, el: -24, tx: 0.05, ty: -0.05, tz: 0.3, oy: 0, low: 0, fit: 0.45, env: 0.7, duration: 1.7, ease: calm }, t + 1.7)
     .to(rig, { az: 4, el: -15, sweep: 0.42, duration: 0.7, ease: "none" }, t + 3.4);
   const clock = find(".clock");
   tl.fromTo(clock, { opacity: 0 }, { opacity: 1, duration: 0.3 }, t + 3).to(clock, { opacity: 0, duration: 0.25 }, t + 4);

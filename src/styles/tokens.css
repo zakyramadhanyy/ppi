@@ -1,22 +1,24 @@
 :root {
-  /* Color */
-  --espresso: #0e0d0b;
-  --umber: #1d1815;
-  --bronze: #492b20;
-  --copper: #c98f6b;
-  --sand: #d5c0a8;
-  --ivory: #faf0dc;
+  /* Color: black and white, with the blue of the dial as the only accent */
+  --ink: #000;
+  --coal: #0f0f10;
+  --navy: #16305c;
+  --azure: #6ea0e6;
+  --silver: #dfe1e6;
+  --paper: #fff;
+  --quiet: #8b8d93;
 
-  /* Type: four sizes only */
-  --font-display: "Bodoni Moda Variable", "Bodoni 72", Didot, serif;
-  --font-text: "Hanken Grotesk Variable", sans-serif;
-  --text-display: clamp(3rem, 6.7vw, 6.5rem);
+  /* Type: one family in two widths, four sizes */
+  --font-display: "Mona Sans Variable", "Helvetica Neue", Arial, sans-serif;
+  --font-text: "Mona Sans Variable", "Helvetica Neue", Arial, sans-serif;
+  --wide: 125%;
+  --text-display: clamp(2.4rem, 4.45vw, 5rem);
   --text-title: 1.25rem;
   --text-body: 1rem;
   --text-label: 0.8125rem;
 
   /* Space */
-  --edge: clamp(1.25rem, 2.8vw, 3.5rem);
+  --edge: clamp(1.25rem, 3.55vw, 4.5rem);
   --gap-s: 0.5rem;
   --gap-m: 1.5rem;
   --gap-l: 4rem;

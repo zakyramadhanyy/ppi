@@ -1,0 +1,25 @@
+---
+import { kinds, moment } from "../content/sections";
+---
+
+<section class="kinds block dark" id="kinds" data-tone="dark" aria-labelledby="kinds-title">
+  <div class="split">
+    <h2 class="eyebrow" id="kinds-title" data-rise>{kinds.label}</h2>
+    <div data-rise>
+      <p class="large">{kinds.text}</p>
+      <a class="ghost" href={moment(kinds.link.scene, kinds.link.at)}>{kinds.link.label}<i class="arrow" aria-hidden="true">→</i></a>
+    </div>
+  </div>
+  <ul class="cards-row">
+    {kinds.cards.map((c) => (
+      <li data-rise><a class="kind" href={moment(c.scene, c.at)}>
+        <span class="kind-art" aria-hidden="true">
+          <img src={`/cards/${c.id}-line.webp`} alt="" width="560" height="560" loading="lazy" />
+          <img class="metal" src={`/cards/${c.id}-metal.webp`} alt="" width="560" height="560" loading="lazy" />
+        </span>
+        <h3>{c.title}</h3>
+        <p>{c.text}</p>
+      </a></li>
+    ))}
+  </ul>
+</section>

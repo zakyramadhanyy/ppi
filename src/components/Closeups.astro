@@ -1,0 +1,29 @@
+---
+import { closeups, moment } from "../content/sections";
+---
+
+<section class="closeups block dark" id="closeups" data-tone="dark" aria-labelledby="closeups-title">
+  <div class="head-row" data-rise>
+    <h2 id="closeups-title">{closeups.title}<sup>({closeups.items.length})</sup></h2>
+  </div>
+  <div class="closeup-list" aria-live="polite">
+    {closeups.items.map((c, i) => (
+      <article class:list={["closeup", { on: i === 0 }]}>
+        <div class="closeup-picture"><img src={`/details/${c.file}.webp`} alt="" width="630" height="810" loading="lazy" /></div>
+        <div class="closeup-text">
+          <p class="quote">{c.text}</p>
+          <div class="who-row">
+            <img src={`/details/${c.file}.webp`} alt="" width="56" height="56" loading="lazy" />
+            <div><h3>{c.name}</h3><p class="quiet">{c.place}</p></div>
+            <a class="ghost" href={moment("case", c.at)}>{closeups.link}<i class="arrow" aria-hidden="true">→</i></a>
+          </div>
+          <dl>{c.facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        </div>
+      </article>
+    ))}
+  </div>
+  <div class="steps">
+    <button type="button" data-step="-1" aria-label={closeups.previous}>←</button>
+    <button type="button" data-step="1" aria-label={closeups.next}>→</button>
+  </div>
+</section>

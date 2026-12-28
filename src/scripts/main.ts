@@ -1,17 +1,14 @@
-import { watch } from "../content/watch";
+import { startReading } from "./reading";
+import { startMenu } from "./menu";
 
 const root = document.documentElement;
 
-for (const button of document.querySelectorAll<HTMLButtonElement>(".action")) {
-  button.addEventListener("click", () => {
-    const note = button.parentElement?.querySelector(".note");
-    if (note) note.textContent = watch.actionNote;
-  });
-}
+startMenu();
+startReading();
 
 /** Back to the plain page: same words, still pictures. */
 export function rest() {
-  root.classList.remove("live");
+  root.classList.remove("live", "cutting");
   root.removeAttribute("style");
 }
 

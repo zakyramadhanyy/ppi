@@ -1,11 +1,12 @@
 import { details, scenes } from "../../content/watch";
+import { whole } from "../state";
 import { calm, rise, type Kit } from "./kit";
 
 /** Lines build a frame, one giant line passes behind the turning watch, the frame becomes a window. */
 export function theCase(kit: Kit) {
   const { tl, rig, view, find } = kit;
   const t = scenes[2]!.start;
-  tl.to(rig, { dist: 19.5, az: 0, el: 0, tx: 0, ty: 0, tz: 0, fit: 1, pivot: 2.2, env: 0.62, duration: 1.1, ease: calm }, t)
+  tl.to(rig, { ...whole(19.5), az: 0, el: 0, tx: 0, ty: 0, tz: 0, pivot: 2.2, env: 0.62, duration: 1.1, ease: calm }, t)
     .fromTo(view, { circle: 0 }, { circle: 1, duration: 0.8, ease: calm }, t + 0.7)
     .to(view, { frameDraw: 1, duration: 0.8, ease: calm }, t + 0.9)
     .to(rig, { yaw: 360, duration: 3.1, ease: "sine.inOut" }, t + 1)

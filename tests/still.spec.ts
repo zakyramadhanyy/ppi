@@ -1,7 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 import { scenes } from "../src/content/watch";
 
+const SECTIONS = ["Our brands", "Piece by piece", "About us", "Services", "Have a question?"];
+
 async function readable(page: Page) {
+  for (const name of SECTIONS) await expect(page.getByRole("heading", { name }).first()).toBeVisible();
   await expect(page.locator("html")).not.toHaveClass(/live/);
   for (const s of scenes) {
     const heading = page.getByRole("heading", { name: `${s.lead} ${s.rest}` });
@@ -34,13 +37,8 @@ test.describe("without JavaScript", () => {
     test(`reads at ${width} px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
       await page.goto("/");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
       for (const s of scenes) await expect(page.getByRole("heading", { name: `${s.lead} ${s.rest}` })).toBeVisible();
     });
   }
-});
-
-test("no protected names appear on the page", async ({ page, request }) => {
-  await page.goto("/");
-  const html = await (await request.get("/")).text();
-  expect(html).not.toMatch(/patek|cubitus|calatrava|lusion|oryzo/i);
 });

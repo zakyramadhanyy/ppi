@@ -1,0 +1,352 @@
+/* Header with wide panels, and the foot of the first screen. */
+.bar {
+  position: fixed;
+  z-index: 20;
+  inset: 0 0 auto;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  height: 4.8rem;
+  padding: 0 var(--edge);
+  font-size: 0.9375rem;
+  letter-spacing: -0.01em;
+  transition: background-color 0.35s, color 0.35s;
+}
+
+/* The logo is a mask, so it takes the colour of the text beside it on dark and light. */
+.logo {
+  flex: none;
+  width: calc(var(--logo, 1.75rem) * 59 / 42);
+  height: var(--logo, 1.75rem);
+  background: currentColor;
+  -webkit-mask: url("/logo.png") center / contain no-repeat;
+  mask: url("/logo.png") center / contain no-repeat;
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  justify-self: start;
+  font: 500 1.125rem / 1 var(--font-display);
+  font-stretch: var(--wide);
+}
+
+.bar nav {
+  display: flex;
+  gap: clamp(0.2rem, 1.2vw, 1.4rem);
+}
+
+.item {
+  position: relative;
+}
+
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 0.75rem;
+}
+
+.trigger span {
+  padding-bottom: 0.2rem;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.4s var(--ease-calm);
+}
+
+.trigger:hover span,
+.trigger[aria-expanded="true"] span,
+.trigger[aria-current] span {
+  background-size: 100% 1px;
+}
+
+.chevron {
+  width: 0.75rem;
+  height: 0.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  transition: rotate 0.4s var(--ease-calm);
+}
+
+[aria-expanded="true"] .chevron {
+  rotate: 180deg;
+}
+
+.arrow {
+  display: inline-block;
+  font-style: normal;
+  margin-left: 0.6em;
+  transition: translate 0.4s var(--ease-calm);
+}
+
+a:hover > .arrow {
+  translate: 0.25em 0;
+}
+
+.pill {
+  justify-self: end;
+  padding: 0.95rem 1.5rem;
+  border-radius: 99rem;
+  background: #fff;
+  color: #000;
+  line-height: 1.4;
+}
+
+.panel {
+  position: absolute;
+  top: 100%;
+  left: -0.5rem;
+  min-width: 14rem;
+  margin: 0;
+  padding: 0.6rem;
+  list-style: none;
+  visibility: hidden;
+  opacity: 0;
+  background: var(--coal);
+  color: #fff;
+  border-radius: 4px;
+  transition: opacity 0.25s, visibility 0.25s;
+}
+
+[aria-expanded="true"] + .panel {
+  visibility: visible;
+  opacity: 1;
+}
+
+.panel a {
+  display: block;
+  padding: 0.65rem 0.75rem;
+  border-radius: 3px;
+  transition: background-color 0.25s;
+}
+
+.panel a:hover {
+  background: #242427;
+}
+
+.panel [aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+
+.panel li:last-child {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid #2b2b2f;
+}
+
+.scrim {
+  position: fixed;
+  z-index: 19;
+  inset: 0;
+  background: rgb(0 0 0 / 0.66);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s;
+}
+
+.menu-button {
+  display: none;
+}
+
+/* Without the script that watches what lies below, the header brings its own ground. */
+html:not(.live) .bar {
+  background: #000;
+}
+
+@media (max-width: 860px) {
+  .bar {
+    gap: 0.6rem;
+    height: 4.2rem;
+  }
+  .menu-button {
+    min-height: 44px;
+    padding: 0 0.3rem 0 0.7rem;
+    font-size: var(--text-label);
+  }
+  .js .menu-button {
+    display: block;
+  }
+  html:not(.js) .bar {
+    position: static;
+    grid-template-columns: 1fr;
+    height: auto;
+    padding-block: 1rem;
+  }
+  html:not(.js) .bar nav {
+    flex-wrap: wrap;
+  }
+  html:not(.js) .panel {
+    display: none;
+  }
+  .js .bar nav {
+    display: none;
+  }
+  .bar.sheet {
+    background: #000;
+    color: #fff;
+  }
+  .js .bar.sheet nav {
+    position: fixed;
+    inset: 4.2rem 0 0;
+    display: block;
+    height: calc(100dvh - 4.2rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: #000;
+    padding: 0.5rem var(--edge) 2rem;
+  }
+  .js .item {
+    border-bottom: 1px solid #242427;
+  }
+  .js .trigger {
+    justify-content: space-between;
+    padding: 1.1rem 0;
+    font-size: 1.5rem;
+    letter-spacing: -0.03em;
+  }
+  .js .chevron {
+    width: 1rem;
+    height: 0.7rem;
+  }
+  .js .panel {
+    position: static;
+    display: none;
+    padding: 0 0 1rem;
+    background: none;
+  }
+  .js [aria-expanded="true"] + .panel {
+    display: block;
+  }
+  .panel a {
+    padding: 0.75rem 0;
+  }
+}
+
+/* A page may be opened without the script: the list then opens by hover or focus. */
+@media (min-width: 861px) {
+  html:not(.js) .item:is(:hover, :focus-within) .panel {
+    visibility: visible;
+    opacity: 1;
+  }
+}
+
+/* The foot of the first screen */
+.marquee {
+  grid-column: 1 / -1;
+  display: flex;
+  overflow: hidden;
+  mask: linear-gradient(90deg, transparent, #000 6% 94%, transparent);
+}
+
+.marquee ul {
+  display: flex;
+  flex: none;
+  min-width: 100%;
+  justify-content: space-around;
+  list-style: none;
+  padding: 0;
+  animation: pass 48s linear infinite;
+}
+
+.marquee li {
+  padding-inline: clamp(1.4rem, 3.1vw, 3.4rem);
+  font: 500 var(--text-title) / 1.6 var(--font-display);
+  font-stretch: var(--wide);
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+.marquee:hover ul {
+  animation-play-state: paused;
+}
+
+@keyframes pass {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee ul {
+    animation: none;
+  }
+  .marquee ul + ul {
+    display: none;
+  }
+  .marquee ul {
+    flex-wrap: wrap;
+    flex: 1;
+  }
+}
+
+.live :is(.hero-now, .readouts, .marquee) {
+  position: fixed;
+  z-index: 6;
+  margin: 0;
+}
+
+.live .marquee {
+  inset: auto var(--edge) 2.6rem;
+}
+
+.live .hero-now {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  left: var(--edge);
+  bottom: 11.4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-now i {
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 50%;
+  background: var(--azure);
+}
+
+.live .readouts {
+  display: flex;
+  gap: 1.5rem;
+  right: var(--edge);
+  bottom: 7.4rem;
+  list-style: none;
+  padding: 0;
+}
+
+.readouts li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.readouts svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+}
+
+.readouts path {
+  fill: currentColor;
+  stroke: none;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .live .marquee {
+    inset: auto 0 1.4rem;
+  }
+  .live .hero-now {
+    bottom: 9.6rem;
+  }
+  .live .readouts {
+    left: var(--edge);
+    right: auto;
+    bottom: 4.6rem;
+    gap: 1.1rem;
+    font-size: var(--text-label);
+  }
+}

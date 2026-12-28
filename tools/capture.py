@@ -34,9 +34,10 @@ with sync_playwright() as p:
     h.goto('http://127.0.0.1:4321/')
     h.wait_for_function('document.documentElement.dataset.ready', timeout=30000)
     h.wait_for_timeout(1800)
-    h.add_style_tag(content='.bar,.drawing,.hint,.progress,.hero-model,.edge,main{display:none!important}'
+    h.add_style_tag(content='body>:not(canvas,.ground,main){display:none!important}main{opacity:0!important}'
                             'body::after{content:"";display:block;height:4000vh}.paper{display:none}')
-    h.evaluate('() => { const s = __showcase; s.tl.time = () => s.tl }')
+    # The blue room, whole screen, past the first screen where the watch sways.
+    h.evaluate('() => { const s = __showcase; s.tl.time = () => s.tl; s.scroll.tick = () => {}; s.scroll.value = 3.4 / 39 }')
     (ROOT / kind).mkdir(exist_ok=True)
     for name, pose in jobs.items():
         h.evaluate('p => Object.assign(__showcase.rig, p)', {**BASE, **pose})

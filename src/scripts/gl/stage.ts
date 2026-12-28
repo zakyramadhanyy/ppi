@@ -77,7 +77,7 @@ export class Stage {
     camera.fov = rig.fov;
     camera.aspect = aspect;
     const ox = aspect > 1 ? rig.ox : 0;
-    camera.setViewOffset(size.x, size.y, -ox * size.x, (rig.oy + (aspect > 1 ? 0 : rig.ox * 0.7)) * size.y, size.x, size.y);
+    camera.setViewOffset(size.x, size.y, -ox * size.x, (rig.oy + (aspect > 1 ? 0 : rig.ox * 0.7 + rig.low)) * size.y, size.x, size.y);
     camera.updateMatrixWorld();
   }
 

@@ -1,12 +1,32 @@
 ---
-import { scenes, watch } from "../content/watch";
-const links = scenes.filter((s) => ["dial", "case", "movement"].includes(s.id));
+import { brands, brandWords, company, pages } from "../content/company";
+import { watch } from "../content/watch";
+interface Props {
+  film: boolean;
+}
+const { film } = Astro.props;
+const path = Astro.url.pathname.replace(/(\.html)?\/?$/, "") || "/";
+/** "page" on the page itself, "true" on a page below it. */
+const here = (href: string) => (path === href ? "page" : href !== "/" && path.startsWith(`${href}/`) ? "true" : undefined);
 ---
 
-<header class="bar">
-  <a class="wordmark" href="#opening">{watch.brand}</a>
-  <nav aria-label="Scenes">
-    {links.map((s) => <a href={`#${s.id}`} data-goto={s.id}>{s.label}</a>)}
-    <a href="#closing" data-goto="closing">{watch.action}</a>
+<header class="bar" data-over={film ? undefined : "dark"}>
+  <a class="wordmark" href="/"><span class="logo" aria-hidden="true"></span>{company.name}</a>
+  <button class="menu-button" type="button" aria-expanded="false" aria-controls="menu" data-open={watch.menu} data-close={watch.close}>{watch.menu}</button>
+  <nav id="menu" aria-label="Main">
+    {pages.map(({ href, label }) => (
+      <div class="item">
+        <a class="trigger" href={href} aria-current={here(href)} data-panel={href === "/brands" ? "" : undefined}>
+          <span>{label}</span>{href === "/brands" && <svg class="chevron" viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.5 6 6l4.5-4.5" /></svg>}
+        </a>
+        {href === "/brands" && (
+          <ul class="panel">
+            {brands.map((b) => <li><a href={`/brands/${b.slug}`} aria-current={here(`/brands/${b.slug}`)}>{b.name}</a></li>)}
+            <li><a href="/brands" aria-current={here("/brands") === "page" ? "page" : undefined}>{brandWords.all}</a></li>
+          </ul>
+        )}
+      </div>
+    ))}
   </nav>
 </header>
+<div class="scrim" aria-hidden="true"></div>

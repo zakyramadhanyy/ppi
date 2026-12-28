@@ -1,0 +1,33 @@
+---
+import Fill from "../components/Fill.astro";
+import Invite from "../components/Invite.astro";
+import PageHead from "../components/PageHead.astro";
+import { about } from "../content/company";
+import Page from "../layouts/Page.astro";
+---
+
+<Page title={about.title}>
+  <PageHead title={about.title} intro={about.intro} />
+  <section class="about block" data-tone="light" aria-labelledby="story">
+    <div class="split">
+      <h2 class="eyebrow quiet" id="story" data-rise>{about.story.label}</h2>
+      <div data-rise>{(about.story.text ?? [null]).map((t) => <p class="large"><Fill value={t} name="company story" /></p>)}</div>
+    </div>
+  </section>
+  <section class="block dark" data-tone="dark" aria-label={`${about.vision.label}, ${about.mission.label}`}>
+    <div class="split aims">
+      {[about.vision, about.mission].map((a) => (
+        <div data-rise><h2>{a.label}</h2><p class="large"><Fill value={a.text} name={a.label.toLowerCase()} /></p></div>
+      ))}
+    </div>
+  </section>
+  <section class="block dark flush" data-tone="dark" aria-labelledby="team">
+    <div class="head-row" data-rise><h2 id="team">{about.team.label}</h2></div>
+    <ul class="team">
+      {about.team.people.map((p) => (
+        <li data-rise><span class="blank"><Fill value={null} name="photo" /></span><h3><Fill value={p.name} name="name" /></h3><p class="quiet"><Fill value={p.role} name="role" /></p></li>
+      ))}
+    </ul>
+  </section>
+  <Invite />
+</Page>

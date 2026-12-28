@@ -1,0 +1,24 @@
+---
+import { brands, brandWords } from "../content/company";
+import Fill from "./Fill.astro";
+interface Props {
+  /** Leave this brand out, on its own page. */
+  except?: string;
+  level?: "h2" | "h3";
+}
+const { except, level: Title = "h3" } = Astro.props;
+const shown = brands.filter((b) => b.slug !== except);
+---
+
+<ul class="brand-cards" style={`--n: ${shown.length}`}>
+  {shown.map((b) => (
+    <li data-rise><a class="brand-card" href={`/brands/${b.slug}`}>
+      <span class="brand-picture">
+        {b.picture ? <img src={b.picture.src} alt={b.picture.alt} width="1440" height="810" loading="lazy" /> : <span class="blank"><Fill value={null} name="photo" /></span>}
+      </span>
+      <Title>{b.name}</Title>
+      <p class="quiet"><Fill value={b.summary} name="summary" /></p>
+      <span class="brand-open">{brandWords.open}<i class="arrow" aria-hidden="true">→</i></span>
+    </a></li>
+  ))}
+</ul>

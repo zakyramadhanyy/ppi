@@ -1,0 +1,22 @@
+---
+import Fill from "../components/Fill.astro";
+import Invite from "../components/Invite.astro";
+import PageHead from "../components/PageHead.astro";
+import ServiceList from "../components/ServiceList.astro";
+import { services } from "../content/company";
+import Page from "../layouts/Page.astro";
+---
+
+<Page title={services.title}>
+  <PageHead title={services.title} intro={services.intro} />
+  <section class="block dark flush" data-tone="dark" aria-label={services.title}><ServiceList level="h2" /></section>
+  <section class="about block" data-tone="light" aria-labelledby="steps">
+    <div class="head-row" data-rise><h2 id="steps">{services.steps.label}</h2></div>
+    <ol class="steps-list">
+      {services.steps.items.map((s, i) => (
+        <li data-rise><span class="quiet">{i + 1}</span><h3><Fill value={s.name} name="step" /></h3><p><Fill value={s.text} name="description" /></p></li>
+      ))}
+    </ol>
+  </section>
+  <Invite />
+</Page>

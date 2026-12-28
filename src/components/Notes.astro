@@ -1,0 +1,23 @@
+---
+import { notes } from "../content/sections";
+---
+
+<section class="notes block dark" id="notes" data-tone="dark" aria-labelledby="notes-title">
+  <div class="head-row" data-rise><h2 id="notes-title">{notes.title}<sup>({notes.items.length})</sup></h2></div>
+  <ul class="note-grid">
+    {notes.items.map((n) => (
+      <li data-rise><a class="note-card" href={`#note-${n.id}`} data-note={n.id} aria-haspopup="dialog">
+        <span class="note-picture"><img src={n.image} alt="" width="1440" height="810" loading="lazy" /><span class="chip">{n.tag}</span></span>
+        <span class="note-words"><strong>{n.title}</strong><span class="quiet">{n.summary}</span><span class="note-read">{notes.read}<i class="arrow" aria-hidden="true">→</i></span></span>
+      </a></li>
+    ))}
+  </ul>
+  {notes.items.map((n) => (
+    <dialog class="note-sheet" id={`note-${n.id}`} aria-labelledby={`note-${n.id}-title`}>
+      <form method="dialog"><button class="ghost" type="submit">{notes.close}</button></form>
+      <p class="eyebrow">{n.tag}</p>
+      <h3 id={`note-${n.id}-title`}>{n.title}</h3>
+      {n.text.map((t) => <p>{t}</p>)}
+    </dialog>
+  ))}
+</section>

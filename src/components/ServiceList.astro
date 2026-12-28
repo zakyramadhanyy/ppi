@@ -1,0 +1,18 @@
+---
+import { services } from "../content/company";
+import Fill from "./Fill.astro";
+interface Props {
+  level?: "h2" | "h3";
+}
+const { level: Title = "h3" } = Astro.props;
+---
+
+<ul class="service-list">
+  {services.items.map((s) => (
+    <li id={s.id} data-rise>
+      <Title>{s.name}</Title>
+      <p class="quiet"><Fill value={s.text} name="description" /></p>
+      <a class="ghost" href={`/contact?topic=${s.id}`} aria-label={`${services.ask}: ${s.name}`}>{services.ask}<i class="arrow" aria-hidden="true">→</i></a>
+    </li>
+  ))}
+</ul>

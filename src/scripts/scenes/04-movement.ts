@@ -1,4 +1,5 @@
 import { scenes } from "../../content/watch";
+import { whole } from "../state";
 import { calm, letters, rise, type Kit } from "./kit";
 
 /** The window opens to the full screen: the watch comes apart, turns its back, opens its movement, and becomes a drawing. */
@@ -9,7 +10,7 @@ export function movement(kit: Kit) {
   const u = t + 8.25;
   const panel = find("[data-scene=movement] .copy");
 
-  tl.set(rig, { yaw: 0, pivot: 0, dist: 21, az: -20, el: 6, ox: 0.13, fit: 1.25, env: 0.72, sweep: 0, drawn: 0 }, t - 0.45)
+  tl.set(rig, { yaw: 0, pivot: 0, ...whole(21, 1.25, 1.18), az: -20, el: 6, ox: 0.13, env: 0.72, sweep: 0, drawn: 0 }, t - 0.45)
     .to(view, { full: 1, duration: 0.8, ease: calm }, t - 0.4)
     .to(view, { slides: 0, duration: 0.5 }, t - 0.05)
     .to(rig, { watch: 1, duration: 0.4 }, t - 0.05)
@@ -22,12 +23,12 @@ export function movement(kit: Kit) {
   letters(kit, find("[data-scene=movement] .rest"), t + 0.8, u + 0.3, 0.6);
 
   tl.to(rig, { strap: 1, duration: 1, ease: "power2.in" }, t + 0.3)
-    .to(rig, { dist: 19.5, az: -38, el: 11.4, tz: 0.2, ty: -0.2, duration: 1.7, ease: calm }, t + 0.4)
+    .to(rig, { ...whole(19.5, 1.25, 1.18), az: -38, el: 11.4, tz: 0.2, ty: -0.2, duration: 1.7, ease: calm }, t + 0.4)
     .to(rig, { apart: 1, duration: 1.4, ease: calm }, t + 0.7)
     .to(view, { labels: 1, duration: 0.6 }, t + 1.7)
     // Everything rests here before the camera leaves.
     .to(view, { labels: 0, duration: 0.35 }, t + 2.75)
-    .to(rig, { az: -207.5, el: 6.5, dist: 14.4, tx: 0.3, tz: -3.1, duration: 1.7, ease: calm }, t + 2.75)
+    .to(rig, { az: -207.5, el: 6.5, dist: 14.4, fit: 1.25, tx: 0.3, tz: -3.1, duration: 1.7, ease: calm }, t + 2.75)
     .to(rig, { behind: 1, duration: 1.4, ease: calm }, t + 2.95)
     // The weight swings once around and drives its wheels while the back faces the visitor.
     .to(rig, { wind: 2, duration: 1.9, ease: "sine.inOut" }, t + 2.95)
@@ -49,5 +50,5 @@ export function movement(kit: Kit) {
     .to(panel, { xPercent: -100, duration: 0.5, ease: "power2.in" }, u + 0.55)
     .to(rig, { apart: 0, duration: 0.9, ease: calm }, u + 0.45)
     .to(rig, { strap: 0, duration: 0.7, ease: "power2.out" }, u + 0.7)
-    .to(rig, { az: -360, el: 0, dist: 19, tx: 0, ty: 0, tz: 0, ox: 0, fit: 1, duration: 1.15, ease: calm }, u + 0.35);
+    .to(rig, { az: -360, el: 0, ...whole(19), tx: 0, ty: 0, tz: 0, ox: 0, duration: 1.15, ease: calm }, u + 0.35);
 }

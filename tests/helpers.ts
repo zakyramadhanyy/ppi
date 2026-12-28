@@ -31,7 +31,7 @@ export async function open(page: Page) {
 }
 
 export async function scrollTo(page: Page, screens: number) {
-  await page.evaluate((k) => window.scrollTo(0, k * (document.documentElement.scrollHeight - innerHeight)), screens / SCREENS);
+  await page.evaluate((k) => window.scrollTo(0, k * (document.querySelector("main")!.offsetHeight - innerHeight)), screens / SCREENS);
   // Both at once: at rest, and at the place we asked for. Checked apart, a busy machine can pass
   // the first before the scroll event arrives and the second while the page is still easing.
   await page.waitForFunction(([s, total]) => {

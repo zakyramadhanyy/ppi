@@ -29,8 +29,25 @@ export class Scroll {
     if (Math.abs(this.target - this.value) < 1e-6) this.value = this.target;
   }
 
+  /** Position along the film, in pixels. */
+  private place(progress: number) {
+    return this.trigger.start + progress * (this.trigger.end - this.trigger.start);
+  }
+
+  /** Straight to a place, without passing everything in between. */
+  jump(target: number | HTMLElement) {
+    this.lenis.scrollTo(typeof target === "number" ? this.place(target) : target, { immediate: true, force: true });
+    ScrollTrigger.update();
+    this.value = this.target = this.trigger.progress;
+  }
+
+  /** The film is over and the page has moved on. */
+  get past() {
+    return window.scrollY > this.trigger.end + 2;
+  }
+
   goTo(progress: number, immediate = false) {
-    const y = this.trigger.start + progress * (this.trigger.end - this.trigger.start);
+    const y = this.place(progress);
     const seconds = Math.min(4, 1.2 + Math.abs(progress - this.target) * 6);
     this.lenis.scrollTo(y, { immediate, duration: seconds, easing: (t) => 1 - Math.pow(1 - t, 3), force: true });
   }
