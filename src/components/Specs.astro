@@ -16,7 +16,6 @@ import Fill from "./Fill.astro";
           <dl>{g.rows.map((r) => <div><dt>{r.label}</dt><dd><Fill value={r.value} name="spec" /></dd></div>)}</dl>
         </section>
       ))}
-      <p class="spec-note">{specWords.note}</p>
     </div>
   </div>
 </section>

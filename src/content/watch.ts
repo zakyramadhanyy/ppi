@@ -93,7 +93,6 @@ export const views = [
 
 export const specWords = {
   title: "Specifications",
-  note: "Marked rows wait for the maker’s own figures. The others can be read or counted on the 3D model.",
 };
 
 // DUMMY figures, made up at the owner's request: diameter, thickness, material, water resistance, caliber,
