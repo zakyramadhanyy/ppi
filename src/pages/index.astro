@@ -27,6 +27,7 @@ import Page from "../layouts/Page.astro";
     <div class="rest-of-film" data-tone="film" aria-hidden="true"></div>
   </main>
   {partCards.show && <Parts />}
+  <Specs />
   <section class="home-brands block on-white" data-tone="light" aria-labelledby="home-brands">
     <div class="head-row" data-rise>
       <h2 id="home-brands">{brandWords.title}</h2>
@@ -34,7 +35,6 @@ import Page from "../layouts/Page.astro";
     </div>
     <BrandCards />
   </section>
-  <Specs />
   <Invite />
   <Fragment slot="stage">
     <canvas class="stage" aria-hidden="true"></canvas>
