@@ -22,13 +22,13 @@ export function letters({ tl }: Kit, el: HTMLElement, from: number, to: number |
   if (to !== null) tl.to(chars, { ...HIDDEN, x: "-0.12em", duration: length * 0.5, ease: "power1.in", stagger: { amount: length * 0.4 } }, to);
 }
 
-/** Small text rises from behind an edge. */
-export function rise({ tl }: Kit, el: HTMLElement, from: number, to: number | null) {
-  const { lines } = new SplitText(el, { type: "lines", mask: "lines", aria: "none" });
-  tl.set(el, { visibility: "visible" }, from);
-  tl.fromTo(lines, { yPercent: 110 }, { yPercent: 0, duration: 0.45, ease: "power3.out" }, from);
-  if (to !== null) {
-    tl.to(lines, { yPercent: -110, duration: 0.4, ease: "power2.in" }, to);
-    tl.set(el, { visibility: "hidden" }, to + 0.4);
-  }
+/** The words of a beat come up into their place at the top of the screen; then its figures light up one by one. */
+export function speak({ tl, find }: Kit, beat: string, at: number) {
+  const words = find(`${beat} .beat-copy`);
+  tl.fromTo(words, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.25, ease: "power1.out" }, at);
+  // Label, title and sentence arrive one under the other.
+  const lines = words.querySelectorAll(":scope > :is(.kicker, h3, .say, dl)");
+  tl.fromTo(lines, { opacity: 0, y: 44 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out", stagger: 0.09 }, at);
+  const figures = [...words.querySelectorAll("dl > div")];
+  if (figures.length) tl.fromTo(figures, { opacity: 0.28 }, { opacity: 1, duration: 0.3, stagger: 0.18 }, at + 0.5);
 }

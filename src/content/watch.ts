@@ -20,18 +20,16 @@ export interface Scene {
 
 export interface Specification {
   label: string;
-  /** null means TODO(spec): the owner has not supplied it, so it is not rendered. */
+  /** null means the owner has not supplied it: the page shows TODO(spec). */
   value: string | null;
 }
 
 export const watch = {
-  brand: "BRAND 1",
+  brand: "Aurelle",
   model: "MODEL",
   /** The maker's name on the 3D dial. A registered trademark: turn off before publishing without permission. */
   signature: true,
   description: "One watch, in six scenes.",
-  /** Next to the visitor's own clock on the first screen. */
-  now: "Your time",
   menu: "Menu",
   close: "Close",
   turn: "Turn the watch",
@@ -40,15 +38,24 @@ export const watch = {
 } as const;
 
 /** Total length of the master timeline, in screens. */
-export const SCREENS = 39;
+export const SCREENS = 46;
 
 export const scenes: readonly Scene[] = [
-  { id: "opening", label: "Origin", lead: "Made to", rest: "outlast the moment.", support: "One watch in 3D. Scroll to open it, down to the last wheel.", start: 0, rest_at: 0, alt: "The watch from the front" },
-  { id: "dial", label: "Dial", lead: "Every hour,", rest: "in its place.", support: "Day, date, month and moon, each with room to breathe.", start: 4.8, rest_at: 6.2, alt: "The blue dial, close" },
-  { id: "case", label: "Case", lead: "Shaped by", rest: "restraint.", support: "Straight edges, brushed surfaces, and nothing that asks for attention.", start: 12, rest_at: 14.6, alt: "The case, turned to the side" },
-  { id: "movement", label: "Movement", lead: "Beauty,", rest: "beneath the surface.", support: "Every wheel has a task, and none asks to be seen.", start: 19.6, rest_at: 21.9, alt: "The watch taken apart along one axis" },
-  { id: "wrist", label: "Strap", lead: "At ease", rest: "on the wrist.", support: "The strap goes round, the buckle closes, and the watch stays.", start: 29.3, rest_at: 31.3, alt: "The strap and buckle" },
-  { id: "closing", label: "Invitation", lead: "Yours,", rest: "in time.", support: "Turn it slowly, from the dial to the movement.", start: 36, rest_at: 39, alt: "The complete watch" },
+  { id: "opening", label: "Origin", lead: "Made to", rest: "outlast the moment.", start: 0, rest_at: 0, alt: "The watch from the front" },
+  { id: "dial", label: "Dial", lead: "Every hour,", rest: "in its place.", start: 2, rest_at: 3, alt: "The blue dial, close" },
+  { id: "case", label: "Case", lead: "Shaped by", rest: "restraint.", start: 12.2, rest_at: 15, alt: "The case, turned to the side" },
+  { id: "movement", label: "Movement", lead: "Beauty,", rest: "beneath the surface.", start: 18, rest_at: 22.7, alt: "The watch taken apart along one axis" },
+  { id: "wrist", label: "Strap", lead: "At ease", rest: "on the wrist.", start: 34, rest_at: 38.1, alt: "The strap and buckle" },
+  { id: "closing", label: "Invitation", lead: "Yours,", rest: "in time.", support: "Turn it slowly, from the dial to the movement.", start: 43, rest_at: 46, alt: "The complete watch" },
+];
+
+/** Chapters of the film, listed in the footer. `at` is where a click lands, in screens of the film. */
+export const chapters: readonly { label: string; scene: SceneId; at: number }[] = [
+  { label: "The dial", scene: "dial", at: 3 },
+  { label: "The case", scene: "case", at: 12.25 },
+  { label: "The movement", scene: "movement", at: 19.3 },
+  { label: "Layer by layer", scene: "movement", at: 27.5 },
+  { label: "The strap", scene: "wrist", at: 35.1 },
 ];
 
 /** Labels of the exploded view, front to back. */
@@ -77,16 +84,6 @@ export const moonPhases = [
   "Full moon", "Waning gibbous", "Last quarter", "Waning crescent",
 ] as const;
 
-/** Close views shown in the moving frame. */
-export const details = [
-  { file: "bezel", alt: "Brushed bezel" },
-  { file: "crown", alt: "Crown" },
-  { file: "moon", alt: "Moon phase" },
-  { file: "weave", alt: "Woven strap" },
-  { file: "buckle", alt: "Buckle" },
-  { file: "movement", alt: "Movement" },
-] as const;
-
 /** Views offered in the closing scene, with the turn they need in degrees. */
 export const views = [
   { label: "Dial", turn: 0 },
@@ -94,10 +91,39 @@ export const views = [
   { label: "Movement", turn: -180 },
 ] as const;
 
-// TODO(spec): values must come from the owner, never from an estimate.
-export const specifications: readonly Specification[] = [
-  { label: "Diameter", value: null },
-  { label: "Thickness", value: null },
-  { label: "Material", value: null },
-  { label: "Movement", value: null },
+export const specWords = {
+  title: "Specifications",
+  note: "Marked rows wait for the maker’s own figures. The others can be read or counted on the 3D model.",
+};
+
+// DUMMY figures, made up at the owner's request: diameter, thickness, material, water resistance, caliber,
+// power reserve, frequency and strap width. Replace them with the maker's figures before publishing.
+// The rest is seen on the model.
+export const specGroups: readonly { id: string; name: string; rows: readonly Specification[] }[] = [
+  { id: "case", name: "Case", rows: [
+    { label: "Diameter", value: "40 mm" },
+    { label: "Thickness", value: "10 mm" },
+    { label: "Material", value: "White gold" },
+    { label: "Water resistance", value: "30 m" },
+    { label: "Shape", value: "Eight straight edges around the dial" },
+    { label: "Finish", value: "Brushed and polished" },
+    { label: "Caseback", value: "A frame with a window" },
+  ] },
+  { id: "dial", name: "Dial", rows: [
+    { label: "Color", value: "Blue" },
+    { label: "Time", value: "Hours, minutes, and a small 24-hour dial" },
+    { label: "Calendar", value: "Day, date, month and leap year" },
+    { label: "Moon", value: "Phase on a turning disc" },
+  ] },
+  { id: "movement", name: "Movement", rows: [
+    { label: "Caliber", value: "PPC 01" },
+    { label: "Power reserve", value: "48 hours" },
+    { label: "Frequency", value: "4 Hz" },
+    { label: "Rotor", value: "Half a disc, seen through the caseback" },
+  ] },
+  { id: "strap", name: "Strap", rows: [
+    { label: "Width", value: "21 mm" },
+    { label: "Material", value: "Woven cloth with a pale seam" },
+    { label: "Buckle", value: "Frame with one bar" },
+  ] },
 ];

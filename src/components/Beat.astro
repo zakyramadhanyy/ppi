@@ -1,0 +1,22 @@
+---
+/** Words that hold still at the top of the screen while the watch moves below them. `tall` and `up` are in hundredths of a screen. */
+interface Props {
+  id: string;
+  words: { label: string; title: string; text: string; figures?: readonly { value: string | null; label: string }[] };
+  tall: number;
+  up: number;
+  light?: boolean;
+}
+const { id, words, tall, up, light = false } = Astro.props;
+---
+
+<div class:list={["beat", `beat-${id}`, { "on-light": light }]} style={`--tall: ${tall}; --up: ${up}`}>
+  <div class="beat-copy">
+    <p class="kicker">{words.label}</p>
+    <h3>{words.title}</h3>
+    <p class="say">{words.text}</p>
+    {words.figures && <dl>{words.figures.map((f) => <div><dt>{f.label}</dt><dd>{f.value ?? <time class="clock">–</time>}</dd></div>)}</dl>}
+    <slot />
+  </div>
+  <slot name="labels" />
+</div>

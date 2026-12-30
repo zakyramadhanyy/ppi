@@ -1,0 +1,23 @@
+---
+import { moment, partCards } from "../content/sections";
+---
+
+<section class="part-cards block pale" id="all-parts" data-tone="light" aria-labelledby="part-cards-title">
+  <div class="head-row" data-rise>
+    <h2 id="part-cards-title">{partCards.title}</h2>
+    <div class="slide-steps">
+      <button type="button" data-slide="-1" aria-label={partCards.previous} disabled>←</button>
+      <button type="button" data-slide="1" aria-label={partCards.next}>→</button>
+    </div>
+  </div>
+  <ul class="slides" data-rise>
+    {partCards.items.map((c) => (
+      <li><a href={moment(c.scene, c.at)}>
+        <span class="slide-picture"><img src={`/product/${c.id}.webp`} alt="" width="640" height="736" loading="lazy" /></span>
+        <h3>{c.name}</h3>
+        <p>{c.text}</p>
+        <span class="slide-open">{partCards.link}<i class="arrow" aria-hidden="true">→</i></span>
+      </a></li>
+    ))}
+  </ul>
+</section>

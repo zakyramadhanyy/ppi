@@ -1,0 +1,20 @@
+---
+import Beat from "./Beat.astro";
+import Half from "./Half.astro";
+import WideFilm from "./WideFilm.astro";
+import { dialChapter as words } from "../content/sections";
+import { scenes } from "../content/watch";
+const scene = scenes[1]!;
+---
+
+<section class="reel chapter" id="dial" data-scene="dial" data-tone="film" aria-label={scene.label}>
+  <div class="chapter-lead"><h2><span>{scene.lead}</span> <span>{scene.rest}</span></h2></div>
+  <img class="still" src="/stills/dial.webp" alt={scene.alt} width="1440" height="810" loading="lazy" />
+  <Beat id="time" words={words.time} tall={260} up={50} />
+  <Beat id="calendar" words={words.calendar} tall={280} up={50} />
+</section>
+<div class="cover chapter-cover dark" data-from="8.6" data-to="9.6" data-tone="dark">
+  {words.films.map((f) => <WideFilm film={f} />)}
+  {words.halves.map((h, i) => <Half half={h} flip={i % 2 === 1} />)}
+  <section class="horizon" data-rise><p class="kicker">{words.whole.label}</p><h3>{words.whole.title}</h3><p class="say">{words.whole.text}</p></section>
+</div>

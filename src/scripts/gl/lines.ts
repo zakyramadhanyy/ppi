@@ -30,21 +30,15 @@ const ANCHOR: Record<(typeof partList)[number]["node"] | (typeof layerList)[numb
 export class Lines {
   private readonly svg = document.querySelector<SVGSVGElement>("svg.drawing")!;
   private readonly p = new Vector3();
-  private readonly q = new Vector3();
   private readonly hero = this.group();
   private readonly outer = this.add("path", this.hero, { pathLength: "1", "stroke-dasharray": "1" });
   private readonly octagon = this.add("path", this.hero, { pathLength: "1", "stroke-dasharray": "1" });
   private readonly hours = this.add("path", this.hero);
   private readonly inner = this.add("path", this.hero, { "stroke-dasharray": "3 3" });
   private readonly axes = this.add("path", this.hero, { "stroke-dasharray": "3 3" });
-  private readonly frame = this.add("path", this.svg, { "stroke-dasharray": "3 3" });
-  private readonly circle = this.add("path", this.svg, { "stroke-dasharray": "3 3" });
-  private readonly marks = this.add("path", this.svg);
-  private readonly dot = this.add("circle", this.svg, { r: "3.5", fill: "currentColor", stroke: "none" });
   private readonly measure = this.add("path", this.svg);
   private readonly axis = this.add("path", this.svg, { "stroke-dasharray": "3 3" });
   private readonly leaders = this.add("path", this.svg);
-  private readonly guides = this.add("path", this.svg, { "stroke-dasharray": "3 3" });
   private readonly labels = partList.map(label);
   private readonly layerLabels = layerList.map(label);
 
@@ -56,7 +50,7 @@ export class Lines {
     return this.svg.appendChild(document.createElementNS(NS, "g"));
   }
 
-  private add<K extends "path" | "circle">(tag: K, parent: SVGElement, attrs: Record<string, string> = {}) {
+  private add(tag: "path", parent: SVGElement, attrs: Record<string, string> = {}) {
     const el = document.createElementNS(NS, tag);
     for (const k in attrs) el.setAttribute(k, attrs[k]!);
     return parent.appendChild(el);
@@ -95,32 +89,6 @@ export class Lines {
     return window.innerHeight;
   }
 
-  /** The frame starts from its four corners, as short strokes that meet. */
-  drawFrame(view: View, w: number, h: number) {
-    const cx = this.width / 2;
-    const cy = this.height / 2;
-    const k = view.frameDraw;
-    const fade = view.frameFade * Math.min(1, k * 4);
-    show(this.frame, fade * 0.75);
-    show(this.circle, view.circle * view.frameFade * 0.6);
-    show(this.marks, view.circle * view.frameFade);
-    show(this.dot, view.frameFade * Math.min(1, view.circle * 3 + (k > 0 ? 1 : 0)));
-    if (k > 0) {
-      const x = w / 2;
-      const y = h / 2;
-      this.frame.setAttribute("d",
-        `M${cx - x} ${cy - y}h${w * k}M${cx + x} ${cy - y}v${h * k}M${cx + x} ${cy + y}h${-w * k}M${cx - x} ${cy + y}v${-h * k}`);
-    }
-    const r = Math.min(w, h) * 0.47;
-    if (view.circle > 0) {
-      this.circle.setAttribute("d", arc(cx, cy, r, view.circle));
-      const m = r * 0.05;
-      this.marks.setAttribute("d", `M${cx} ${cy - r}v${m}M${cx} ${cy + r}v${-m}M${cx - r} ${cy}h${m}M${cx + r} ${cy}h${-m}`);
-    }
-    this.dot.setAttribute("cx", String(cx + w / 2 - 18));
-    this.dot.setAttribute("cy", String(cy - h / 2 + 18));
-  }
-
   private at(x: number, y: number, z: number, part?: Part) {
     return this.stage!.locate(this.p.set(x, y, z), part);
   }
@@ -145,7 +113,7 @@ export class Lines {
         this.segment(-2.6, -y * k, 0, -2.6, y * k, 0) + this.segment(-2.69, -y * k, 0, -2.51, -y * k, 0) + this.segment(-2.69, y * k, 0, -2.51, y * k, 0));
     }
 
-    const axis = apart * (1 - behind) * 0.5 * (1 - view.guides);
+    const axis = apart * (1 - behind) * 0.5;
     show(this.axis, axis);
     if (axis > 0) this.axis.setAttribute("d", this.segment(0, 0, 6 * apart, 0, 0, -5.4 * apart));
 
@@ -156,18 +124,6 @@ export class Lines {
     this.hush(layered ? this.labels : this.layerLabels);
     if (amount > 0) this.point(layered ? this.layerLabels : this.labels, amount);
     else this.hush(this.labels);
-
-    show(this.guides, view.guides * 0.35);
-    if (view.guides > 0) {
-      const a = this.at(-2.16, 2.46, 0);
-      const x0 = a.x;
-      const y0 = a.y;
-      const b = this.at(2.19, -2.46, 0);
-      const c = this.stage.locate(this.q.set(0, 0, 0));
-      const w = this.width * view.guides;
-      const h = this.height * view.guides;
-      this.guides.setAttribute("d", `M0 ${y0}H${w}M${this.width} ${b.y}H${this.width - w}M${x0} 0V${h}M${b.x} ${this.height}V${this.height - h}M0 ${c.y}H${w}M${c.x} 0V${h}`);
-    }
   }
 
   private hush(labels: Label[]) {
@@ -181,7 +137,7 @@ export class Lines {
     for (let i = 0; i < labels.length; i++) {
       const { el, part, layer, x, y, z } = labels[i]!;
       const a = this.stage!.locate(this.p.set(x, y, z), part, layer);
-      const top = this.height * (narrow ? 0.16 + (i % 3) * 0.035 : 0.135);
+      const top = this.height * (narrow ? 0.37 + (i % 3) * 0.035 : 0.41);
       // A small ring sits on the part itself, so the line never seems to point at a neighbour.
       d += `M${a.x - 2.5} ${a.y}a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M${a.x} ${a.y - 2.5}V${a.y - 2.5 + (top + 12.5 - a.y) * amount}`;
       el.style.transform = `translate(${a.x}px, ${top}px) translate(-50%, -60%)`;

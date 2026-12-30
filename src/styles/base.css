@@ -40,14 +40,8 @@ button {
 .drawing,
 .ground,
 .turntable,
-.glass,
-.cards,
 .views,
-.clock,
-.almanac,
-.hero-now,
-.shade,
-.readouts {
+.clock {
   display: none;
 }
 
@@ -94,37 +88,13 @@ button {
   text-wrap: pretty;
 }
 
-[data-scene="opening"] {
-  background: radial-gradient(45% 60% at 71% 50%, var(--navy), transparent), var(--ink);
-}
-
-[data-scene="wrist"] {
-  background: linear-gradient(115deg, var(--navy), var(--coal));
-}
-
-:is([data-scene="case"], [data-scene="closing"]) {
+[data-scene="closing"] {
   background: linear-gradient(115deg, var(--paper), var(--silver));
   color: var(--ink);
 }
 
-[data-scene="wrist"] .label {
-  color: var(--silver);
-}
-
-:is([data-scene="case"], [data-scene="closing"]) .label {
+[data-scene="closing"] .label {
   color: var(--navy);
-}
-
-.window {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--gap-s);
-  margin-top: var(--gap-m);
-}
-
-.slide {
-  width: 100%;
-  height: auto;
 }
 
 .parts {
@@ -165,11 +135,5 @@ button {
   .copy {
     grid-column: 1;
     grid-row: auto;
-  }
-}
-
-@media (max-width: 760px) {
-  [data-scene="opening"] {
-    background: radial-gradient(90% 45% at 50% 35%, var(--navy), transparent), var(--ink);
   }
 }

@@ -1,13 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
 import { open, scrollTo } from "./helpers";
+import { partCards } from "../src/content/sections";
 
 test("the phone journey fits the screen and stays quiet", async ({ page }) => {
   const problems = await open(page);
-  for (const s of [0, 3, 6, 14, 18, 22, 26, 31.3, 33, 39]) {
+  for (const s of [0, 3, 6, 14, 19.4, 22.7, 28, 31, 35.1, 38, 46]) {
     await scrollTo(page, s);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   }
-  for (const s of [".home-brands", ".words", ".about", ".home-services", ".invite", ".foot"]) {
+  for (const s of ["#case-tabs", ".pair", ...(partCards.show ? ["#all-parts"] : []), ".home-brands", ".specs", ".invite", ".foot"]) {
     await page.evaluate((q) => document.querySelector(q)!.scrollIntoView(), s);
     await page.waitForTimeout(150);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), s).toBeLessThanOrEqual(0);
@@ -17,7 +18,7 @@ test("the phone journey fits the screen and stays quiet", async ({ page }) => {
 
 test("turning the watch does not hold the page", async ({ page }) => {
   await open(page);
-  await scrollTo(page, 39);
+  await scrollTo(page, 46);
   const area = page.locator(".turntable");
   await expect(area).toHaveCSS("touch-action", "pan-y");
   const cdp = await page.context().newCDPSession(page);
@@ -43,9 +44,9 @@ test("the menu fills the phone and leads to a brand", async ({ page }) => {
   await page.getByRole("button", { name: "Menu" }).tap();
   await expect(page.locator(".bar").getByRole("link", { name: "Contact & Inquiries" })).toBeVisible();
   await page.getByRole("button", { name: "Our Brands", exact: true }).tap();
-  await page.locator(".bar").getByRole("link", { name: "BRAND 2" }).tap();
+  await page.locator(".bar").getByRole("link", { name: "Norvane" }).tap();
   await expect(page).toHaveURL(/\/brands\/brand-2$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("BRAND 2");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Norvane");
 });
 
 test("a finger does not carry the light", async ({ page }) => {

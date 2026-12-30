@@ -1,0 +1,11 @@
+---
+import { hero } from "../content/sections";
+import { scenes } from "../content/watch";
+const scene = scenes[0]!;
+---
+
+<section class="reel hero" id="opening" data-scene="opening" data-tone="film" aria-label={scene.label}>
+  <img class="banner" src="/videos/hero-dial.webp" alt={hero.alt} width="1920" height="1080" fetchpriority="high" />
+  <canvas class="banner" data-clip="/videos/hero-dial.webm" width="1600" height="900" aria-hidden="true"></canvas>
+  <h1><span><b>{hero.title}</b></span> <span><i>{hero.line}</i></span></h1>
+</section>

@@ -1,0 +1,18 @@
+---
+/** A clip with its still picture, from `folder`, or one photograph across the whole page. */
+interface Props { film: { id: string; label: string; title: string; text: string; alt: string; folder?: string; photo?: { src: string; width: number; height: number } } }
+const { film: f } = Astro.props;
+const file = `/${f.folder ?? "home"}/${f.id}`;
+---
+
+<section class="wide-film">
+  <div data-rise><p class="kicker">{f.label}</p><h3>{f.title}</h3><p class="say">{f.text}</p></div>
+  {f.photo ? (
+    <div class="wide-photo" data-rise><img src={f.photo.src} alt={f.alt} width={f.photo.width} height={f.photo.height} loading="lazy" /></div>
+  ) : (
+    <div class="wide-picture" data-rise>
+      <img src={`${file}.webp`} alt={f.alt} width="1280" height="720" loading="lazy" />
+      <canvas data-clip={`${file}.webm`} width="1280" height="720" aria-hidden="true"></canvas>
+    </div>
+  )}
+</section>

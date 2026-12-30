@@ -25,7 +25,7 @@ import Page from "../layouts/Page.astro";
     <div class="head-row" data-rise><h2 id="team">{about.team.label}</h2></div>
     <ul class="team">
       {about.team.people.map((p) => (
-        <li data-rise><span class="blank"><Fill value={null} name="photo" /></span><h3><Fill value={p.name} name="name" /></h3><p class="quiet"><Fill value={p.role} name="role" /></p></li>
+        <li data-rise><span class="blank" aria-hidden="true"></span><h3><Fill value={p.name} name="name" /></h3><p class="quiet"><Fill value={p.role} name="role" /></p></li>
       ))}
     </ul>
   </section>

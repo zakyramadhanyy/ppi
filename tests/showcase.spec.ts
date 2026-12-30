@@ -1,22 +1,24 @@
 import { expect, test, type Page } from "@playwright/test";
+import { specGroups } from "../src/content/watch";
 import { Almanac, moonPhase } from "../src/scripts/almanac";
 import { open, scrollTo, state } from "./helpers";
+import { partCards } from "../src/content/sections";
 
 test("the whole journey runs without console problems", async ({ page }) => {
   const problems = await open(page);
-  for (const s of [0, 3, 6, 12, 15, 18, 21, 24, 26, 28.5, 31, 33, 35, 37, 39]) await scrollTo(page, s);
+  for (const s of [0, 3, 6, 11, 12.7, 15, 19.4, 22.7, 24, 28, 31, 35.1, 36.5, 38, 39.9, 43.5, 46]) await scrollTo(page, s);
   expect(problems).toEqual([]);
 });
 
 test("scrolling back gives the same picture as scrolling forward", async ({ page }) => {
   await open(page);
-  const stops = [2, 7, 10.4, 11.5, 14, 18, 22, 24.7, 26, 28.5, 30.7, 32.5, 33.5, 34.5];
+  const stops = [2, 7, 10.4, 11.5, 14.3, 15.5, 19.5, 21.5, 24, 28, 30, 31, 36.5, 38, 39, 39.9];
   const forward = [];
   for (const s of stops) {
     await scrollTo(page, s);
     forward.push(await state(page));
   }
-  await scrollTo(page, 39);
+  await scrollTo(page, 46);
   for (const [i, s] of [...stops.entries()].reverse()) {
     await scrollTo(page, s);
     const back = await state(page);
@@ -30,7 +32,7 @@ test("scrolling back gives the same picture as scrolling forward", async ({ page
 
 test("reloading in the middle keeps the scene", async ({ page }) => {
   await open(page);
-  await scrollTo(page, 22);
+  await scrollTo(page, 21.7);
   const before = await state(page);
   await page.reload();
   await page.waitForSelector("html[data-ready]");
@@ -62,7 +64,7 @@ test("the calendar stops at today, after a month in passing", async ({ page }) =
   });
   const same = (a: number, b: number) => expect(Math.abs(a - b - Math.round(a - b))).toBeLessThan(0.002);
   const month = [];
-  for (const s of [9.6, 10.2, 10.6, 11]) {
+  for (const s of [6.1, 6.7, 7.1, 7.6]) {
     await scrollTo(page, s);
     month.push(await read());
   }
@@ -159,9 +161,9 @@ test("the winding weight drives its wheels through their teeth", async ({ page }
   await open(page);
   const angles = () => page.evaluate(() => ["rotor", "gear_rotor", "gear_reverser", "gear_winding", "balance"]
     .map((name) => window.__showcase.stage.watch.root.getObjectByName(name)!.rotation.z));
-  await scrollTo(page, 22.5);
+  await scrollTo(page, 22.7);
   const before = await angles();
-  await scrollTo(page, 25);
+  await scrollTo(page, 24.95);
   const [rotor, wheel, reverser, winding, balance] = (await angles()).map((a, i) => a - before[i]!);
   expect(Math.abs(rotor!)).toBeGreaterThan(4);
   expect(wheel!).toBeCloseTo(rotor!, 6);
@@ -185,9 +187,9 @@ test("the movement opens in order and closes again", async ({ page }) => {
   await open(page);
   const names = ["rotor", "bridge", "balance", "gear_barrel", "gear_front_barrel", "gear_minute"];
   const depths = () => page.evaluate((list) => list.map((name) => window.__showcase.stage.watch.root.getObjectByName(name)!.position.z), names);
-  await scrollTo(page, 23.8);
+  await scrollTo(page, 28.8);
   const closed = await depths();
-  await scrollTo(page, 26);
+  await scrollTo(page, 31);
   const [rotor, bridge, balance, train, ...dialSide] = (await depths()).map((z, i) => z - closed[i]!);
   // Seen from behind, the first layer off travels furthest; the dial side stays on the plate.
   expect(rotor!).toBeLessThan(bridge! - 0.5);
@@ -197,7 +199,7 @@ test("the movement opens in order and closes again", async ({ page }) => {
   expect(dialSide).toEqual([0, 0]);
   await expect(page.locator('[data-part="train"]')).toHaveCSS("opacity", "1");
   await expect(page.locator('[data-part="dial"]')).toHaveCSS("opacity", "0");
-  await scrollTo(page, 28);
+  await scrollTo(page, 32.9);
   expect(await depths()).toEqual(closed);
 });
 
@@ -219,30 +221,82 @@ test("the strap opens, goes round, and closes exactly as it was modelled", async
     return { away, stretched, lugs: [apart(point(1, 0), point(0, 0)), apart(point(2, count - 1), point(0, count - 1))] };
   });
   expect((await bend()).away).toBeLessThan(1e-3);
-  for (const s of [32.4, 33.3, 34.1, 34.6]) {
+  for (const s of [37.2, 38.1, 38.9, 39.4]) {
     await scrollTo(page, s);
     const { away, stretched, lugs } = await bend();
     expect(away, `open at ${s}`).toBeGreaterThan(0.5);
     expect(stretched, `length at ${s}`).toBeLessThan(1e-4);
     expect(Math.max(...lugs), `lugs at ${s}`).toBeLessThan(1e-4);
   }
-  await scrollTo(page, 35.4);
+  await scrollTo(page, 40.6);
   expect((await bend()).away).toBeLessThan(1e-3);
 });
 
-test("the picture closes to a window and opens to the whole screen", async ({ page }) => {
+test("the highlights cover the film, and the first chapter starts from its own pose", async ({ page }) => {
   await open(page);
-  const cut = () => page.evaluate(() => [".ground", "canvas.stage"].map((s) => document.querySelector<HTMLElement>(s)!.style.clipPath));
-  await scrollTo(page, 1.5);
-  const [ground, watch] = await cut();
-  expect(ground).toMatch(/^inset\(/);
-  expect(watch).toBe(ground);
-  await expect(page.locator("h1 .lead")).toBeHidden();
-  await scrollTo(page, 3.4);
-  expect(await cut()).toEqual(["none", "none"]);
+  const canvas = page.locator("canvas.stage");
+  await expect(canvas).toBeVisible();
+  await toSection(page, "#highlights", 0.5);
+  await expect(canvas).toBeHidden(); // nothing is drawn while nobody can see it
+  await scrollTo(page, 3);
+  await expect(canvas).toBeVisible();
+  expect((await state(page)).el).toBeLessThan(-45);
+  await toSection(page, ".chapter-cover", 0.5);
+  await expect(canvas).toBeHidden();
   await scrollTo(page, 0);
-  expect(await cut()).toEqual(["none", "none"]);
-  await expect(page.locator("h1 .lead")).toBeVisible();
+  await expect(canvas).toBeVisible();
+  expect((await state(page)).el).toBe(0);
+});
+
+test("one screen of scroll is one screen of film wherever the film shows", async ({ page }) => {
+  await open(page);
+  const lengths = await page.evaluate((total) => {
+    const at = (t: number) => window.__showcase.scroll.place(t / total) / innerHeight;
+    return [[0, 1], [2, 8.6], [9.6, 17], [18, 25.2], [26.2, 46]].map(([a, b]) => at(b!) - at(a!) - (b! - a!));
+  }, 46);
+  for (const off of lengths) expect(Math.abs(off)).toBeLessThan(0.01);
+});
+
+test("the footer leads to the chapters, and the header returns on the way up", async ({ page }) => {
+  await open(page);
+  const at = () => page.evaluate(() => window.__showcase.scroll.target * 46);
+  for (const [name, place] of [["The movement", 19.3], ["The dial", 3]] as const) {
+    await page.locator(".foot-links").getByRole("link", { name, exact: true }).click();
+    await expect.poll(at).toBeCloseTo(place, 1);
+  }
+  await expect(page).toHaveURL(/\/\?inspect$/); // the page moved along itself, it was not loaded again
+  await page.mouse.move(700, 500);
+  await page.mouse.wheel(0, 900);
+  await expect(page.locator(".bar")).not.toBeInViewport();
+  await page.waitForTimeout(1500); // the page has come to rest, so the next turn of the wheel really goes up
+  await page.mouse.wheel(0, -400);
+  await expect(page.locator(".bar").getByRole("link", { name: "Home", exact: true })).toBeInViewport();
+});
+
+test("the title of the case can be read before, while and after the light rises", async ({ page }) => {
+  await open(page);
+  for (const at of [12.2, 12.7, 12.95, 13.3, 13.6]) {
+    await scrollTo(page, at);
+    const title = page.locator("#case .held h2 span").first();
+    await expect(title).toBeInViewport();
+    const picture = (await title.screenshot()).toString("base64");
+    // The range of brightness inside the line: words and ground must lie far apart.
+    const ratio = await page.evaluate(async (data) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${data}`;
+      await image.decode();
+      const canvas = Object.assign(document.createElement("canvas"), { width: image.width, height: image.height });
+      const brush = canvas.getContext("2d")!;
+      // One column of letters at a time, so the light across the line does not count as contrast.
+      brush.drawImage(image, 0, 0);
+      const middle = brush.getImageData(Math.round(image.width * 0.45), 0, Math.round(image.width * 0.1), image.height).data;
+      const linear = (v: number) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
+      const light: number[] = [];
+      for (let i = 0; i < middle.length; i += 4) light.push(0.2126 * linear(middle[i]!) + 0.7152 * linear(middle[i + 1]!) + 0.0722 * linear(middle[i + 2]!));
+      return (Math.max(...light) + 0.05) / (Math.min(...light) + 0.05);
+    }, picture);
+    expect(ratio, `at ${at}`).toBeGreaterThan(4.5);
+  }
 });
 
 test("the list of brands opens by mouse and keyboard, and its links lead on", async ({ page }) => {
@@ -261,7 +315,7 @@ test("the list of brands opens by mouse and keyboard, and its links lead on", as
   await expect(panel).toBeHidden();
   await expect(trigger).toBeFocused();
   await page.keyboard.press("Enter");
-  await panel.getByRole("link", { name: "BRAND 1" }).focus();
+  await panel.getByRole("link", { name: "Aurelle" }).focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/brands\/brand-1$/);
   await page.locator(".bar .trigger[data-panel]").click();
@@ -270,7 +324,7 @@ test("the list of brands opens by mouse and keyboard, and its links lead on", as
 
 test("resizing in the middle leaves no sideways scroll", async ({ page }) => {
   await open(page);
-  await scrollTo(page, 16);
+  await scrollTo(page, 15);
   for (const width of [820, 1920, 1100]) {
     await page.setViewportSize({ width, height: 760 });
     await page.waitForTimeout(150);
@@ -281,13 +335,28 @@ test("resizing in the middle leaves no sideways scroll", async ({ page }) => {
 
 test("the closing scene works with the keyboard", async ({ page }) => {
   await open(page);
-  await scrollTo(page, 39);
+  await scrollTo(page, 46);
   const turn = page.getByRole("button", { name: "Case", exact: true });
   await expect(turn).toBeVisible({ timeout: 10_000 });
   await expect(turn).toHaveCSS("opacity", "1");
   await turn.focus();
   await page.keyboard.press("Enter");
   await expect(turn).toHaveAttribute("aria-pressed", "true");
+});
+
+test("tabs change by themselves until the visitor chooses", async ({ page }) => {
+  await open(page);
+  await toSection(page, "#case-tabs");
+  const tab = (name: string) => page.locator("#case-tabs").getByRole("tab", { name });
+  await expect(tab("Bezel")).toHaveAttribute("aria-selected", "true");
+  await expect(tab("Side")).toHaveAttribute("aria-selected", "true", { timeout: 9_000 });
+  await tab("Caseback").click();
+  await expect(page.locator("#case-tabs .tab-panel.on")).toContainText("A frame with a window");
+  await expect(page.locator("#case-tabs .tab-panel.on")).toHaveCSS("opacity", "1");
+  await page.keyboard.press("ArrowLeft");
+  await expect(tab("Lug")).toBeFocused();
+  await page.waitForTimeout(6_500); // chosen by hand: it stays
+  await expect(tab("Lug")).toHaveAttribute("aria-selected", "true");
 });
 
 const toSection = async (page: Page, selector: string, share = 0) => {
@@ -302,12 +371,12 @@ test("a link on the brand page lands on its moment of the film, and Home leads b
   const problems: string[] = [];
   page.on("console", (m) => ["error", "warning"].includes(m.type()) && problems.push(m.text()));
   await page.goto("/brands/brand-1");
-  await page.locator(".part-grid").getByRole("link", { name: "Rotor" }).click();
+  await page.locator(".cards-row").getByRole("link", { name: "Movement" }).click();
   await page.waitForSelector("html[data-ready]");
   await expect(page.locator("html")).not.toHaveClass(/cutting/);
   await expect(page).toHaveURL(/\/$/); // cleared, so a reload keeps its own place
+  await expect(page.locator("#movement")).toBeInViewport();
   const film = () => page.evaluate(() => scrollY / (document.querySelector("main")!.offsetHeight - innerHeight));
-  expect((await film()) * 39).toBeCloseTo(25.9, 1);
   await toSection(page, ".invite");
   await expect(page.locator("canvas.stage")).toBeHidden(); // the watch rests while nobody can see it
   await page.locator(".foot-links").getByRole("link", { name: "Home" }).click();
@@ -316,30 +385,14 @@ test("a link on the brand page lands on its moment of the film, and Home leads b
   expect(problems).toEqual([]);
 });
 
-test("the white section gives the same picture both ways", async ({ page }) => {
-  await open(page);
-  const look = () => page.evaluate(() => [".words-track", ".words-mark", ".words-white"].map((s) => document.querySelector<HTMLElement>(s)!.style.cssText));
-  const stops = [0.05, 0.2, 0.4, 0.8];
-  const forward = [];
-  for (const s of stops) {
-    await toSection(page, ".words", s);
-    forward.push(await look());
-  }
-  await toSection(page, ".foot");
-  for (const [i, s] of [...stops.entries()].reverse()) {
-    await toSection(page, ".words", s);
-    expect(await look(), `at ${s}`).toEqual(forward[i]);
-  }
-});
-
 test("clips are fetched near their card and drawn on it", async ({ page }) => {
   const fetched: string[] = [];
   page.on("request", (r) => r.url().endsWith(".webm") && fetched.push(r.url()));
-  await page.goto("/brands/brand-1");
+  await open(page);
   await page.waitForTimeout(800);
-  expect(fetched).toEqual([]);
-  await toSection(page, ".story");
-  const canvas = page.locator("[data-clip]").first();
+  expect(fetched.filter((f) => !f.includes("intro") && !f.includes("hero-dial"))).toEqual([]);
+  await toSection(page, ".wide-film:has([data-clip])");
+  const canvas = page.locator(".wide-film [data-clip]").first();
   await expect(canvas).toHaveCSS("opacity", "1");
   const picture = () => canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL("image/jpeg", 0.3));
   const before = await picture();
@@ -352,20 +405,48 @@ test("clips are fetched near their card and drawn on it", async ({ page }) => {
   await expect(page.locator("video")).toHaveCount(0);
 });
 
-test("close views, notes and clocks answer", async ({ page }) => {
+test("the row of parts moves both ways and leads into the film", async ({ page }) => {
+  test.skip(!partCards.show, "the row is hidden");
+  await open(page);
+  await toSection(page, "#all-parts");
+  const [back, on] = [page.getByRole("button", { name: "Previous parts" }), page.getByRole("button", { name: "Next parts" })];
+  const left = () => page.evaluate(() => document.querySelector(".slides")!.scrollLeft);
+  await expect(back).toBeDisabled();
+  await on.click();
+  await expect.poll(left).toBeGreaterThan(400);
+  await expect(back).toBeEnabled();
+  for (let i = 0; i < 4 && (await on.isEnabled()); i++) {
+    await on.click();
+    await page.waitForTimeout(700);
+  }
+  await expect(on).toBeDisabled();
+  await page.locator(".slides").getByRole("link", { name: "Buckle" }).click();
+  await expect.poll(() => page.evaluate(() => window.__showcase.scroll.target * 46)).toBeGreaterThan(34);
+});
+
+test("the specifications say what is still missing, and their menu follows", async ({ page }) => {
+  await open(page);
+  await page.locator(".foot-links").getByRole("link", { name: "Specifications" }).click();
+  await expect(page.locator("html")).not.toHaveClass(/cutting/);
+  await expect(page.locator("#specs-title")).toBeInViewport();
+  const missing = specGroups.flatMap((g) => g.rows).filter((r) => r.value === null).length;
+  await expect(page.locator(".specs .todo")).toHaveCount(missing);
+  const menu = page.locator(".spec-menu");
+  await menu.getByRole("link", { name: "Movement" }).click();
+  await expect(menu.locator("[aria-current]")).toHaveText("Movement");
+  await expect.poll(() => page.evaluate(() => Math.round(document.querySelector("#spec-movement")!.getBoundingClientRect().top))).toBeLessThan(200);
+  expect(await page.evaluate(() => document.querySelector("#spec-movement")!.getBoundingClientRect().top)).toBeGreaterThan(60); // clear of the bar
+});
+
+test("a link from another page lands on the specifications", async ({ page }) => {
   await page.goto("/brands/brand-1");
-  await toSection(page, ".closeups");
-  await page.getByRole("button", { name: "Next detail" }).click();
-  await expect(page.locator(".closeup.on h3")).toHaveText("Crown");
-  await page.getByRole("button", { name: "Previous detail" }).click();
-  await page.getByRole("button", { name: "Previous detail" }).click();
-  await expect(page.locator(".closeup.on h3")).toHaveText("Movement");
-  await toSection(page, ".notes");
-  await page.getByRole("link", { name: /Why the rotor swings/ }).click();
-  const sheet = page.getByRole("dialog", { name: "Why the rotor swings" });
-  await expect(sheet).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(sheet).toBeHidden();
+  await page.locator(".page-links").getByRole("link", { name: "Specifications" }).click();
+  await page.waitForSelector("html[data-ready]");
+  await expect(page.locator("#specs-title")).toBeInViewport();
+});
+
+test("the clocks of the world are right", async ({ page }) => {
+  await page.goto("/brands/brand-1");
   const [shown, expected] = await page.evaluate(() => [
     document.querySelector('[data-zone="Asia/Tokyo"] time')!.textContent,
     new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Tokyo", hour: "2-digit", minute: "2-digit" }),

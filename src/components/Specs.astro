@@ -1,0 +1,22 @@
+---
+import { specGroups, specWords } from "../content/watch";
+import Fill from "./Fill.astro";
+---
+
+<section class="specs block pale" id="specs" data-tone="light" aria-labelledby="specs-title">
+  <div class="head-row" data-rise><h2 id="specs-title">{specWords.title}</h2></div>
+  <div class="specs-body">
+    <nav class="spec-menu" aria-label={specWords.title}>
+      <ul>{specGroups.map((g, i) => <li><a href={`#spec-${g.id}`} aria-current={i === 0 ? "true" : undefined}>{g.name}</a></li>)}</ul>
+    </nav>
+    <div>
+      {specGroups.map((g) => (
+        <section class="spec-group" id={`spec-${g.id}`} aria-labelledby={`spec-${g.id}-name`}>
+          <h3 id={`spec-${g.id}-name`}>{g.name}</h3>
+          <dl>{g.rows.map((r) => <div><dt>{r.label}</dt><dd><Fill value={r.value} name="spec" /></dd></div>)}</dl>
+        </section>
+      ))}
+      <p class="spec-note">{specWords.note}</p>
+    </div>
+  </div>
+</section>

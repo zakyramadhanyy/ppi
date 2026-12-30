@@ -1,25 +1,35 @@
 import { invite } from "../content/sections";
 
-/** The parts that work without the 3D watch: close views, notes and the clocks of the world. */
+/** The parts that work without the 3D watch: the row of parts, the menu of the specifications, the clocks of the world and the form. */
 export function startReading() {
-  const views = [...document.querySelectorAll<HTMLElement>(".closeup")];
-  let shown = 0;
-  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-step]")) {
-    button.addEventListener("click", () => {
-      shown = (shown + Number(button.dataset.step) + views.length) % views.length;
-      views.forEach((v, i) => v.classList.toggle("on", i === shown));
-    });
+  const slides = document.querySelector<HTMLElement>(".slides");
+  if (slides) {
+    const buttons = [...document.querySelectorAll<HTMLButtonElement>("[data-slide]")];
+    const calm = matchMedia("(prefers-reduced-motion: reduce)");
+    const ends = () => {
+      const left = slides.scrollLeft;
+      buttons[0]!.disabled = left < 2;
+      buttons[1]!.disabled = left > slides.scrollWidth - slides.clientWidth - 2;
+    };
+    for (const b of buttons) {
+      b.addEventListener("click", () => slides.scrollBy({ left: Number(b.dataset.slide) * slides.clientWidth * 0.8, behavior: calm.matches ? "auto" : "smooth" }));
+    }
+    slides.addEventListener("scroll", ends, { passive: true });
+    window.addEventListener("resize", ends);
+    ends();
   }
 
-  for (const card of document.querySelectorAll<HTMLAnchorElement>("[data-note]")) {
-    const sheet = document.querySelector<HTMLDialogElement>(`#note-${card.dataset.note}`)!;
-    card.addEventListener("click", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      sheet.showModal();
-    });
-    sheet.addEventListener("click", (e) => e.target === sheet && sheet.close());
-  }
+  // The menu beside the specifications marks the group that is being read.
+  const marks = [...document.querySelectorAll<HTMLAnchorElement>(".spec-menu a")];
+  const reading = new IntersectionObserver((seen) => {
+    const now = seen.find((s) => s.isIntersecting)?.target.id;
+    if (!now) return;
+    for (const m of marks) {
+      if (m.hash === `#${now}`) m.setAttribute("aria-current", "true");
+      else m.removeAttribute("aria-current");
+    }
+  }, { rootMargin: "-30% 0px -69% 0px" });
+  for (const group of document.querySelectorAll(".spec-group")) reading.observe(group);
 
   const clocks = [...document.querySelectorAll<HTMLElement>("[data-zone]")].map((el) => {
     const zone = el.dataset.zone!;

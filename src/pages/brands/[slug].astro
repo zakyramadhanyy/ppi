@@ -1,51 +1,43 @@
 ---
 import BrandCards from "../../components/BrandCards.astro";
-import Closeups from "../../components/Closeups.astro";
 import Fill from "../../components/Fill.astro";
 import Invite from "../../components/Invite.astro";
 import Kinds from "../../components/Kinds.astro";
-import Making from "../../components/Making.astro";
-import Notes from "../../components/Notes.astro";
 import PageHead from "../../components/PageHead.astro";
-import PartGrid from "../../components/PartGrid.astro";
-import Stories from "../../components/Stories.astro";
 import { brands, brandWords, type Brand } from "../../content/company";
-import { specifications } from "../../content/watch";
 import Page from "../../layouts/Page.astro";
 
 export const getStaticPaths = () => brands.map((brand) => ({ params: { slug: brand.slug }, props: { brand } }));
 const { brand } = Astro.props as { brand: Brand };
-const known = brand.watch ? specifications.filter((s) => s.value !== null) : [];
 ---
 
 <Page title={brand.name} description={brand.summary ?? undefined}>
   <PageHead title={brand.name} intro={brand.summary}>
-    {brand.watch && <a class="ghost" href="/?at=0#opening">{brandWords.film}<i class="arrow" aria-hidden="true">→</i></a>}
-    {brand.picture && <img class="page-picture" slot="picture" src={brand.picture.src} alt={brand.picture.alt} width="1440" height="810" />}
+    {brand.watch && (
+      <div class="page-links">
+        <a class="ghost" href="/?at=0#opening">{brandWords.film}<i class="arrow" aria-hidden="true">→</i></a>
+        <a class="ghost" href="/#specs">{brandWords.specs}<i class="arrow" aria-hidden="true">→</i></a>
+      </div>
+    )}
+    {brand.picture && <img class="page-picture" slot="picture" src={brand.picture.src} alt={brand.picture.alt} width="1920" height="1080" />}
   </PageHead>
   <section class="about block" data-tone="light" aria-labelledby="profile">
     <div class="split">
       <h2 class="eyebrow quiet" id="profile" data-rise>{brandWords.profile}</h2>
       <div data-rise>
         {(brand.profile ?? [null]).map((t) => <p class="large"><Fill value={t} name="brand profile" /></p>)}
-        {known.length > 0 && <dl class="facts">{known.map((s) => <div><dt>{s.label}</dt><dd>{s.value}</dd></div>)}</dl>}
       </div>
     </div>
   </section>
   {brand.watch ? (
     <Kinds />
-    <Stories />
-    <Making />
-    <PartGrid />
-    <Closeups />
-    <Notes />
   ) : (
     <section class="block dark" data-tone="dark" aria-labelledby="products">
       <div class="head-row" data-rise><h2 id="products">{brandWords.products}</h2></div>
-      <p class="blank wide" data-rise><Fill value={null} name="products" /></p>
+      <p class="blank wide" data-rise>{brandWords.soon}</p>
     </section>
   )}
-  <section class="block dark" data-tone="dark" aria-labelledby="others">
+  <section class="block on-white" data-tone="light" aria-labelledby="others">
     <div class="head-row" data-rise><h2 id="others">{brandWords.others}</h2></div>
     <BrandCards except={brand.slug} />
   </section>

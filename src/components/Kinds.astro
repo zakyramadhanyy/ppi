@@ -14,8 +14,7 @@ import { kinds, moment } from "../content/sections";
     {kinds.cards.map((c) => (
       <li data-rise><a class="kind" href={moment(c.scene, c.at)}>
         <span class="kind-art" aria-hidden="true">
-          <img src={`/cards/${c.id}-line.webp`} alt="" width="560" height="560" loading="lazy" />
-          <img class="metal" src={`/cards/${c.id}-metal.webp`} alt="" width="560" height="560" loading="lazy" />
+          <img src={`/product/${c.id}.webp`} alt="" width="640" height="736" loading="lazy" />
         </span>
         <h3>{c.title}</h3>
         <p>{c.text}</p>

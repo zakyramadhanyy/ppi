@@ -20,18 +20,12 @@
   color: var(--fg);
 }
 
-.live main[data-film] {
-  height: calc((var(--screens) + 1) * 100vh);
-}
-
 .live .scene {
   display: contents;
 }
 
 .live .copy,
-.live .gallery,
-.live .line,
-.live .window .slide {
+.live .line {
   display: contents;
 }
 
@@ -62,13 +56,19 @@
 
 /* Light behind the watch */
 .live .ground .halo {
-  background: radial-gradient(calc(var(--unit) * 0.95) calc(var(--unit) * 0.75) at calc(50% + var(--gx, 0) * 16vw) calc(46% + var(--gy, 0) * 14vh), #2f62b8 0%, #1d4180 26%, rgb(22 48 92 / 0.4) 58%, transparent 100%);
+  background: radial-gradient(calc(var(--unit) * 0.95) calc(var(--unit) * 0.75) at calc(50% + var(--hx, 0) * 100vw + var(--gx, 0) * 16vw) calc(46% + var(--gy, 0) * 14vh), #2f62b8 0%, #1d4180 26%, rgb(22 48 92 / 0.4) 58%, transparent 100%);
   opacity: var(--halo, 1);
 }
 
-.live .ground .warm {
-  background: radial-gradient(55% 75% at 50% 42%, rgb(110 160 230 / 0.42), transparent), linear-gradient(160deg, #20457f, #0a1730);
-  opacity: var(--warm, 0);
+/* The light that rises behind the title of chapter 2 */
+.live .ground .sun {
+  inset: auto auto 0 50%;
+  width: 250vmax;
+  height: 250vmax;
+  translate: -50% 62%;
+  scale: calc(0.35 + var(--sun, 0) * 1.05);
+  opacity: min(1, var(--sun, 0) * 12);
+  background: radial-gradient(closest-side, #fff 0 52%, #dbe8ff 60%, var(--azure) 72%, #1d4180 84%, transparent);
 }
 
 .live .ground .paper {
@@ -86,18 +86,6 @@
   fill: none;
   stroke: var(--accent);
   stroke-width: 1px;
-}
-
-/* Header */
-.live .bar::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0 0 auto;
-  height: 9rem;
-  background: linear-gradient(rgb(0 0 0 / 0.86), rgb(0 0 0 / 0.6) 45%, transparent);
-  opacity: var(--veil, 0);
-  pointer-events: none;
 }
 
 /* Shared text placement */
@@ -125,247 +113,30 @@
   text-wrap: balance;
 }
 
-/* Titles stand in the room the watch leaves free; where it swings wide, it passes in front of them. */
-.live :is([data-scene="opening"], [data-scene="case"]) {
-  --title: max(1.9rem, calc((50vw - var(--unit) * 0.345 - var(--edge)) / 5));
-}
-
-.live :is([data-scene="opening"], [data-scene="dial"], [data-scene="case"], [data-scene="wrist"], [data-scene="closing"]) :is(.label, .lead, .rest, .support) {
+.live [data-scene="closing"] :is(.label, .lead, .rest, .support) {
   z-index: 2;
 }
 
-.live :is([data-scene="opening"], [data-scene="dial"], [data-scene="case"], [data-scene="wrist"], [data-scene="closing"]) :is(.lead, .rest) {
+.live [data-scene="closing"] :is(.lead, .rest) {
   font-size: var(--title);
   /* Room for descenders: the rising line is cut at its own box. */
   line-height: 1.4;
 }
 
-/* 1 Opening: the line stands on both sides of the watch */
-.live [data-scene="opening"] {
-  --title: min(2.7vw, 3.2rem);
-}
-
-.live [data-scene="opening"] .label {
-  display: none;
-}
-
-.live [data-scene="opening"] :is(.lead, .rest) {
-  top: 46%;
-  translate: 0 -50%;
-  letter-spacing: -0.04em;
-}
-
-.live [data-scene="opening"] .lead {
-  left: var(--edge);
-}
-
-.live [data-scene="opening"] .rest {
-  right: var(--edge);
-}
-
-.live [data-scene="opening"] .support {
-  left: var(--edge);
-  bottom: 7.4rem;
-  z-index: 6;
-  max-width: min(20rem, 26vw);
-  color: #a3a5ab;
-  visibility: visible;
-}
-
-/* The lower end of the strap sinks into the dark, under the foot of the page */
-.live .shade {
-  display: block;
-  position: fixed;
-  z-index: 5;
-  inset: auto 0 0;
-  height: 34vh;
-  background: linear-gradient(transparent, rgb(0 0 0 / 0.82) 62%, #000);
-  pointer-events: none;
-}
-
-.live :is([data-scene="case"], [data-scene="wrist"], [data-scene="closing"]) .label {
+.live [data-scene="closing"] .label {
   left: var(--edge);
   top: 14vh;
 }
 
-.live :is([data-scene="case"], [data-scene="wrist"], [data-scene="closing"]) .lead {
+.live [data-scene="closing"] .lead {
   left: var(--edge);
   top: calc(17.5vh - var(--title) * 0.14);
 }
 
-.live :is([data-scene="dial"], [data-scene="case"], [data-scene="wrist"], [data-scene="closing"]) .support {
+.live [data-scene="closing"] .support {
   left: var(--edge);
   bottom: 7vh;
   max-width: min(17rem, 19vw);
-}
-
-/* 2 Dial: one line, with the watch in the middle of it */
-.live [data-scene="dial"] {
-  --title: max(1.9rem, calc((50vw - var(--unit) * 0.31 - var(--edge)) / 6.8));
-}
-
-.live [data-scene="dial"] .label {
-  left: var(--edge);
-  top: calc(52% - var(--title) * 0.7 - 1.8rem);
-}
-
-.live [data-scene="dial"] :is(.lead, .rest) {
-  top: 52%;
-  translate: 0 -50%;
-}
-
-.live [data-scene="dial"] .lead {
-  left: var(--edge);
-}
-
-.live [data-scene="dial"] .rest {
-  right: var(--edge);
-}
-
-.live :is(.clock, .almanac) {
-  display: block;
-  position: fixed;
-  z-index: 6;
-  left: var(--edge);
-  bottom: 1.6rem;
-  padding: 0.45rem 0.9rem;
-  background: rgb(0 0 0 / 0.88);
-  font-variant-numeric: tabular-nums;
-}
-
-.live .almanac {
-  display: flex;
-  gap: 1.2em;
-  margin: 0;
-  white-space: nowrap;
-}
-
-.almanac span {
-  color: var(--azure);
-}
-
-.live [data-scene="case"] {
-  /* Clear of the height measure beside the watch */
-  --title: max(1.9rem, calc((50vw - var(--unit) * 0.385 - var(--edge)) / 6.3));
-}
-
-/* 3 Case: the second line passes behind the watch and rests under the first */
-.live [data-scene="case"] .rest {
-  left: var(--edge);
-  top: calc(17.5vh + var(--title) * 0.94);
-  will-change: transform;
-}
-
-.live [data-scene="case"] .rest {
-  color: color-mix(in srgb, #2c5698 calc(var(--glow, 0) * 100%), var(--fg));
-}
-
-.live [data-scene="wrist"] .rest::after {
-  content: attr(data-text);
-  position: absolute;
-  inset: 0;
-  color: #ffffff;
-  opacity: var(--glow, 0);
-  will-change: opacity;
-  text-shadow: 0 0 0.12em rgb(220 232 255 / 0.45), 0 0 0.6em rgb(110 160 230 / 0.6);
-}
-
-/* The frame: glass first, then a window for close views */
-.live .window {
-  display: block;
-  position: fixed;
-  z-index: 3;
-  margin: 0;
-  inset: 0;
-  overflow: hidden;
-  visibility: hidden;
-}
-
-.live .glass,
-.live .window .slide {
-  display: block;
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: min(var(--unit) * 0.624, 84vw);
-  height: calc(var(--unit) * 0.8);
-  margin: calc(var(--unit) * -0.4) 0 0 calc(min(var(--unit) * 0.624, 84vw) / -2);
-}
-
-.live .glass {
-  /* A sibling of the window: inside a clipped parent the blur would see nothing. */
-  position: fixed;
-  z-index: 3;
-  visibility: hidden;
-  backdrop-filter: blur(14px);
-}
-
-.live .window .slide {
-  object-fit: cover;
-  opacity: 0;
-  will-change: transform;
-}
-
-.live .cards {
-  display: block;
-  position: fixed;
-  z-index: 2;
-  left: 50%;
-  top: 50%;
-  visibility: hidden;
-}
-
-.live .card {
-  position: absolute;
-  width: calc(var(--unit) * 0.22);
-  height: calc(var(--unit) * 0.283);
-  margin: calc(var(--unit) * -0.1415) 0 0 calc(var(--unit) * -0.11);
-  object-fit: cover;
-  will-change: transform;
-}
-
-/* 4 Movement: a glass panel carries the words */
-.live [data-scene="movement"] .copy {
-  display: block;
-  position: fixed;
-  z-index: 6;
-  inset: 0 auto 0 0;
-  width: max(27vw, 19rem);
-  background: rgb(0 0 0 / 0.72);
-  border-right: 1px solid rgb(110 160 230 / 0.28);
-  backdrop-filter: blur(22px);
-  visibility: hidden;
-}
-
-.live [data-scene="movement"] .label {
-  position: absolute;
-  top: 8.5rem;
-  left: var(--edge);
-}
-
-.live [data-scene="movement"] .line {
-  display: block;
-  position: absolute;
-  right: 1rem;
-  left: var(--edge);
-  bottom: calc(7vh + 6rem);
-  font-size: clamp(1.7rem, 2.95vw, 3.6rem);
-  line-height: 1.08;
-}
-
-.live [data-scene="movement"] .support {
-  position: absolute;
-  left: var(--edge);
-  right: 1.6rem;
-  top: calc(93vh - 5.2rem);
-  padding-top: 1.2rem;
-  max-width: 17rem;
-}
-
-.live [data-scene="movement"] :is(.lead, .rest) {
-  position: static;
-  display: block;
-  white-space: normal;
 }
 
 .live .parts {
@@ -383,19 +154,6 @@
   top: 0;
   white-space: nowrap;
   opacity: 0;
-}
-
-/* 5 Wrist: the line behind the parting cloth, above the open strap */
-.live [data-scene="wrist"] {
-  --title: min(9vh, 5.6vw);
-  --accent: var(--silver);
-}
-
-.live [data-scene="wrist"] .rest {
-  left: var(--edge);
-  top: calc(17.5vh + var(--title) * 0.94);
-  visibility: hidden;
-  will-change: transform;
 }
 
 /* 6 Closing */
@@ -469,99 +227,26 @@
     bottom: 8.9rem;
     translate: none;
   }
-  .live [data-scene="opening"] {
-    --title: min(8.4vw, 5vh);
-  }
-  .live [data-scene="opening"] :is(.lead, .rest) {
-    left: var(--edge);
-    right: auto;
-    translate: none;
-  }
-  .live [data-scene="opening"] .lead {
-    top: 11vh;
-  }
-  .live [data-scene="opening"] .rest {
-    top: calc(11vh + var(--title) * 1.1);
-  }
-  .live [data-scene="opening"] .support {
-    bottom: 6.4rem;
-    max-width: min(16.5rem, 100vw - 2 * var(--edge));
-  }
-  .live :is([data-scene="dial"], [data-scene="case"], [data-scene="wrist"]) .support {
-    bottom: 4vh;
-    max-width: min(26rem, 100vw - 2 * var(--edge));
-  }
-  /* The room above the frame of close views */
-  .live [data-scene="case"] {
-    --head: calc((100vh - var(--unit) * 0.8) / 2);
-    --title: max(1.7rem, min(12.5vw, (var(--head) - 6.6rem) / 2.3));
-  }
-  .live [data-scene="case"] .label {
-    top: 4.6rem;
-  }
-  .live [data-scene="case"] .lead {
-    top: calc(6rem - var(--title) * 0.14);
-  }
-  .live [data-scene="case"] .rest {
-    top: calc(6rem + var(--title) * 0.94);
-  }
-  .live [data-scene="dial"] {
-    --title: min(13vw, 6.6vh);
-  }
-  .live [data-scene="wrist"] {
-    --title: min(10vw, 6.6vh);
-  }
   .live [data-scene="closing"] {
     --title: min(17vw, 7.4vh);
   }
-  .live :is([data-scene="dial"], [data-scene="closing"]) .label {
+  .live [data-scene="closing"] .label {
     top: 10.5vh;
   }
-  .live :is([data-scene="dial"], [data-scene="closing"]) .lead {
+  .live [data-scene="closing"] .lead {
     top: calc(13vh - var(--title) * 0.14);
     translate: none;
   }
-  .live :is([data-scene="dial"], [data-scene="closing"]) .rest {
+  .live [data-scene="closing"] .rest {
     top: calc(13vh + var(--title) * 0.94);
     left: var(--edge);
     right: auto;
     translate: none;
   }
-  .live [data-scene="wrist"] .label {
-    top: 4.6rem;
-  }
-  .live [data-scene="wrist"] .lead {
-    top: calc(6rem - var(--title) * 0.14);
-  }
-  .live [data-scene="wrist"] .rest {
-    top: calc(6rem + var(--title) * 0.94);
-  }
   .live [data-scene="closing"] .support {
     top: calc(13vh + var(--title) * 2.5);
     bottom: auto;
     max-width: 15rem;
-  }
-  .live [data-scene="movement"] .copy {
-    inset: auto 0 0;
-    width: 100%;
-    height: max(30vh, 14.5rem);
-    border: 0;
-    border-top: 1px solid rgb(110 160 230 / 0.28);
-  }
-  .live [data-scene="movement"] .label {
-    top: 1.4rem;
-  }
-  .live [data-scene="movement"] .line {
-    top: 3.4rem;
-    bottom: auto;
-    right: var(--edge);
-    font-size: min(8.4vw, 3.6rem);
-  }
-  .live [data-scene="movement"] .support {
-    top: auto;
-    bottom: 1.6rem;
-    padding: 0;
-    max-width: none;
   }
   .live .views {
     left: 50%;
@@ -573,34 +258,10 @@
 
 /* Tablets held upright: one line above the frame */
 @media (max-aspect-ratio: 1/1) and (min-width: 600px) {
-  .live [data-scene="dial"] .support {
-    max-width: 14rem;
-  }
   .live [data-scene="closing"] .support {
     top: 13.6vh;
     left: auto;
     right: var(--edge);
     max-width: 13rem;
-  }
-  .live [data-scene="case"] {
-    --title: 2.6rem;
-  }
-  .live [data-scene="case"] :is(.lead, .rest) {
-    top: calc(var(--head) - 4.1rem);
-  }
-  .live [data-scene="case"] .rest {
-    left: calc(var(--edge) + 4.95em);
-  }
-  .live [data-scene="case"] .label {
-    top: calc(var(--head) - 2.4rem);
-    left: auto;
-    right: var(--edge);
-  }
-}
-
-/* Short phones: the end of the open strap reaches the bottom right */
-@media (max-width: 599px) and (max-height: 700px) {
-  .live [data-scene="wrist"] .support {
-    max-width: 11.5rem;
   }
 }

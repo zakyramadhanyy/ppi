@@ -23,7 +23,7 @@
   min-height: 18rem;
 }
 
-.live :is(.home-brands, .home-services) {
+.live .home-brands {
   position: relative;
   z-index: 10;
 }
@@ -73,11 +73,12 @@
 .page-picture {
   position: absolute;
   z-index: -1;
-  right: -6vw;
-  top: 4rem;
-  width: min(74vw, 118svh);
-  height: auto;
-  mask: linear-gradient(#000 62%, transparent 96%);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Dimmer where the words lie on it */
+  mask: linear-gradient(#000 55%, rgb(0 0 0 / 0.3) 80%);
 }
 
 .page-head:has(.page-picture) {
@@ -106,8 +107,9 @@
   background: var(--coal);
 }
 
+/* A watch is cut out: it lies straight on the page. */
 .brand-picture:has(img) {
-  background: radial-gradient(70% 60% at 50% 45%, #2553a4, #0a1730);
+  background: none;
 }
 
 .brand-picture img {
@@ -115,7 +117,7 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   transition: scale 1.2s var(--ease-calm);
 }
 
@@ -147,14 +149,6 @@
 
 .invite:not(:has(.clocks)) {
   min-height: min(74vh, 42rem);
-}
-
-.foot-base {
-  gap: 1.5rem;
-}
-
-.foot-base a {
-  flex: none;
 }
 
 /* Services */
@@ -326,9 +320,9 @@
     padding-top: 7.5rem;
   }
   .page-picture {
-    top: 3.5rem;
-    right: -40vw;
-    width: 180vw;
+    height: 70%;
+    object-position: 73% 50%;
+    mask: linear-gradient(#000 80%, transparent);
   }
   .brand-cards {
     grid-template-columns: minmax(0, 1fr);
@@ -356,4 +350,10 @@
   display: inline-flex;
   align-items: center;
   gap: 0.9rem;
+}
+
+.page-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.7rem;
 }

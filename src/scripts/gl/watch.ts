@@ -151,7 +151,9 @@ export class Watch {
       const side = STRAP[name];
       if (side !== undefined) {
         part.position.y = home.y + side * rig.strap * 11;
-        part.visible = rig.strap < 0.995;
+        part.visible = rig.strap < 0.995 && rig.alone < 0.5;
+      } else if (name !== "movement") {
+        part.visible = rig.alone < 0.5;
       }
     }
 

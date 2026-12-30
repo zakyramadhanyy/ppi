@@ -10,7 +10,7 @@ interface Part {
 export interface Showcase {
   rig: Record<string, number>;
   view: Record<string, number>;
-  scroll: { value: number; target: number };
+  scroll: { value: number; target: number; place(progress: number): number };
   pointer: { x: number; y: number; strength: number };
   stage: { lighting: { lamp: { intensity: number; position: { x: number; y: number; z: number } } }; watch: { root: { getObjectByName(name: string): Part | undefined } } };
 }
@@ -31,7 +31,7 @@ export async function open(page: Page) {
 }
 
 export async function scrollTo(page: Page, screens: number) {
-  await page.evaluate((k) => window.scrollTo(0, k * (document.querySelector("main")!.offsetHeight - innerHeight)), screens / SCREENS);
+  await page.evaluate((k) => window.scrollTo(0, window.__showcase.scroll.place(k)), screens / SCREENS);
   // Both at once: at rest, and at the place we asked for. Checked apart, a busy machine can pass
   // the first before the scroll event arrives and the second while the page is still easing.
   await page.waitForFunction(([s, total]) => {

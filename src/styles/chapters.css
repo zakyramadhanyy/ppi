@@ -1,0 +1,985 @@
+/* Home, chapter by chapter: the first screen, the tiles, and words that lie on the film. */
+
+/* Coming back in the middle of the page, the header brings its own ground. */
+.live body:has(main[data-film]) .bar::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: color-mix(in srgb, var(--counter, #000) 78%, transparent);
+  backdrop-filter: blur(18px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s, background-color 0.35s;
+}
+
+.live body:has(main[data-film]) .bar.afloat:not(.sheet)::before {
+  opacity: 1;
+}
+
+/* Words that lie in the page over the film */
+.reel {
+  position: relative;
+  color: #fff;
+}
+
+.live .reel {
+  z-index: 6;
+}
+
+/* The curved edge of a cover is wider than the page. */
+main[data-film] {
+  overflow-x: clip;
+}
+
+.cover {
+  position: relative;
+  z-index: 10;
+  min-height: 100vh;
+}
+
+:is(.reel, .cover) :is(h2, h3, p, ul, dl, dd) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reel h1,
+:is(.reel, .cover) h2,
+:is(.beat, .wide-film, .half, .horizon, .tabs) h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-stretch: var(--wide);
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+:is(.beat, .wide-film, .half, .horizon, .tabs) h3 {
+  font-size: clamp(1.9rem, 3.35vw, 3.8rem);
+  line-height: 1.12;
+}
+
+.kicker {
+  margin-bottom: 0.7rem !important;
+  color: var(--azure);
+  font-size: clamp(1rem, 1.25vw, 1.3rem);
+}
+
+.say {
+  max-width: 41rem;
+  margin-top: 1.1rem !important;
+  color: #a3a5ab;
+  font-size: clamp(1rem, 1.12vw, 1.2rem);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+/* First screen */
+.hero {
+  position: relative;
+  z-index: 6;
+  height: 100vh;
+  min-height: 30rem;
+  overflow: hidden;
+  background: var(--ink);
+  color: #fff;
+}
+
+.hero .banner {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 42% 50%;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgb(0 0 0 / 0.55), transparent 22%), linear-gradient(to top right, rgb(0 0 0 / 0.72), transparent 48%),
+    rgb(0 0 0 / 0.12);
+}
+
+.hero h1 {
+  position: absolute;
+  z-index: 1;
+  left: var(--edge);
+  right: var(--edge);
+  bottom: clamp(3rem, 12vh, 8rem);
+  margin: 0;
+  font: 300 clamp(2.8rem, 5vw, 5.5rem) / 1.1 var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+/* Each line rises out of its own slot. */
+.hero h1 > span {
+  overflow: hidden;
+}
+
+.hero h1 b {
+  display: block;
+  font-weight: inherit;
+}
+
+.hero h1 > span + span {
+  margin-top: 0.5rem;
+  font: 300 clamp(0.9rem, 1.2vw, 1.25rem) / 1.4 var(--font-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.hero h1 i {
+  display: block;
+  font-style: normal;
+}
+
+.live .hero h1:not(.shown) {
+  visibility: hidden;
+}
+
+/* Room for descenders inside the slot of a revealed line. */
+.rise-mask {
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+:is(.hero h1, .chapter-lead h2, .held h2) span {
+  display: block;
+}
+
+.solid {
+  padding: 1rem 1.8rem;
+  background: #fff;
+  color: #000;
+  border-radius: 99rem;
+  line-height: 1.4;
+}
+
+.intro {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.35rem 1.5rem 0.35rem 0.4rem;
+  border: 1px solid rgb(255 255 255 / 0.28);
+  border-radius: 99rem;
+  transition: background-color 0.3s;
+}
+
+.intro:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+
+.intro-film {
+  position: relative;
+  width: 4.9rem;
+  height: 2.75rem;
+  overflow: hidden;
+  border-radius: 99rem;
+  background: var(--navy);
+}
+
+.intro-film > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Tiles */
+.highlights {
+  padding: 8.5rem 16.67vw 9rem;
+}
+
+.highlights h2 {
+  font-size: clamp(2rem, 3.35vw, 3.8rem);
+  line-height: 1.12;
+  text-align: center;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: clamp(0.6rem, 1.12vw, 1.25rem);
+  margin-top: 2.6rem !important;
+}
+
+.tile {
+  grid-column: span 6;
+  height: clamp(13rem, 16.2vw, 20rem);
+}
+
+.tile-dial {
+  grid-column: span 8;
+}
+
+.tile-today {
+  grid-column: span 4;
+}
+
+:is(.tile-dial, .tile-today) {
+  height: clamp(15rem, 19.2vw, 24rem);
+}
+
+:is(.tile-moon, .tile-time, .tile-rotor) {
+  grid-column: span 4;
+}
+
+.tile > a {
+  position: relative;
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  background: linear-gradient(#1b1b1e, #0b0b0c);
+  border-radius: 4px;
+}
+
+.tile-dial > a {
+  background: linear-gradient(#0c1a34, #1d4180);
+}
+
+/* Under the title of a photograph, so it reads on any picture */
+.tile.photo > a::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(rgb(6 10 20 / 0.82), rgb(6 10 20 / 0.5) 35%, rgb(6 10 20 / 0.06) 75%);
+}
+
+.tile h3 {
+  position: absolute;
+  z-index: 1;
+  inset: 1.15rem 1rem auto;
+  font: 500 clamp(1rem, 1.3vw, 1.5rem) / 1.25 var(--font-display);
+  font-stretch: var(--wide);
+  letter-spacing: -0.03em;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.tile img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 0.9s var(--ease-calm);
+}
+
+.tile a:hover img {
+  scale: 1.035;
+}
+
+.readouts {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-content: center;
+  justify-items: center;
+  padding-top: 2rem !important;
+  font: 400 clamp(1.5rem, 2.25vw, 2.6rem) / 1.2 var(--font-display);
+  font-stretch: var(--wide);
+  letter-spacing: -0.04em;
+  background: linear-gradient(100deg, #fff 20%, var(--azure) 80%) text;
+  color: transparent;
+}
+
+.js .readouts {
+  display: grid;
+}
+
+.readouts small {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  margin-top: 1rem;
+  color: #fff;
+  font: 400 0.9375rem / 1.4 var(--font-text);
+  letter-spacing: 0;
+}
+
+.readouts svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+}
+
+.readouts path {
+  fill: currentColor;
+  stroke: none;
+}
+
+.hero-now {
+  font-variant-numeric: tabular-nums;
+}
+
+html:not(.js) .hero-now {
+  display: none;
+}
+
+.tile .hero-now {
+  position: absolute;
+  inset: 26% 0 auto;
+  font: 400 clamp(2.4rem, 4vw, 4.6rem) / 1.1 var(--font-display);
+  font-stretch: var(--wide);
+  letter-spacing: -0.05em;
+  text-align: center;
+}
+
+.tile-cities {
+  position: absolute;
+  inset: auto 1.4rem 1.1rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem 1.8rem;
+  color: #a3a5ab;
+  font-size: var(--text-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.tile-cities li {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Chapter 1. The heights add up to the length of the film it covers (see `Scroll`): 5.6 screens. */
+.chapter-lead {
+  padding-top: 15vh;
+  text-align: center;
+}
+
+.live .chapter-lead {
+  height: 120vh;
+}
+
+:is(.chapter-lead, .held) h2 {
+  font-size: clamp(2.9rem, 7vw, 8.4rem);
+  line-height: 1.06;
+}
+
+/* A beat begins while the one before it leaves, so its words are in place before they appear. */
+.live .beat {
+  height: calc(var(--tall) * 1vh);
+  margin-top: calc(var(--up) * -1vh);
+}
+
+/* A title that holds still while something happens behind it */
+.held-inner {
+  display: grid;
+  padding: 6rem var(--edge) 3rem;
+  text-align: center;
+}
+
+.live .held {
+  height: calc(var(--tall) * 1vh);
+}
+
+.live .held-inner {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.held-inner.middle {
+  align-content: center;
+}
+
+.held-inner.top {
+  align-content: start;
+  padding-top: 15vh;
+}
+
+.held-inner.bottom {
+  align-content: end;
+  padding-bottom: 9vh;
+}
+
+/* The light rises through this title, so its letters change colour along the edge of the light; see backdrop.ts. */
+.live #case .held h2 {
+  margin-block: -0.2em;
+  padding-block: 0.2em;
+  background: radial-gradient(circle at var(--x, 50%) var(--y, 100%), #000 calc(var(--r, 0px) - 1px), #fff var(--r, 0px)) text;
+  color: transparent;
+}
+
+#layers .held h2 {
+  font-size: min(8rem, 12vw);
+  white-space: nowrap;
+}
+
+#layers .held h2 span {
+  display: inline;
+}
+
+/* The watch stands in the gap between both halves of the title. */
+.split-title {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: min(64vh, 44vw);
+}
+
+.split-title span:first-child {
+  text-align: right;
+}
+
+.split-title span:last-child {
+  text-align: left;
+}
+
+.held .split-title {
+  font-size: clamp(2rem, 5.6vw, 6.6rem);
+}
+
+.split-title em {
+  display: none;
+}
+
+.split-title b {
+  display: block;
+  font-weight: inherit;
+}
+
+/* Drawings of the parts, turned towards the movement between them */
+.beat.on-light {
+  color: #000;
+}
+
+:is(.on-light, .light) .kicker {
+  color: var(--navy);
+}
+
+:is(.on-light, .light) .say {
+  color: #5d5f65;
+}
+
+.live .turnover {
+  height: 200vh;
+}
+
+.cover.light {
+  background: #fff;
+  color: #000;
+}
+
+.cover:is(.light, .dark):not(.highlights, .chapter-cover) {
+  padding: 9rem 0 3rem;
+}
+
+.live .beat-copy {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  padding-top: calc(3.75rem + 4.5vh);
+}
+
+.beat-copy {
+  padding: 5rem var(--side) 2rem;
+  text-align: center;
+}
+
+.beat .say {
+  margin-inline: auto !important;
+}
+
+.beat dl {
+  display: flex;
+  justify-content: center;
+  gap: clamp(1.2rem, 5vw, 5.5rem);
+  margin-top: 2rem;
+}
+
+.beat dl > div {
+  display: flex;
+  flex-direction: column;
+  width: 11.5rem;
+}
+
+.beat dd {
+  order: -1;
+  font: 400 clamp(1.7rem, 2.8vw, 3.2rem) / 1.2 var(--font-display);
+  font-stretch: var(--wide);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+}
+
+.beat dt {
+  margin-top: 0.3rem;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.beat .clock {
+  display: inline;
+}
+
+/* Close views between two pieces of film */
+.chapter-cover {
+  padding-top: 9rem;
+}
+
+.live .chapter-cover {
+  /* The lower edge curves, and the dial comes up from under it. */
+  background: none;
+}
+
+.live .chapter-cover::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 -12vw 0;
+  background: var(--ink);
+  border-radius: 0 0 50% 50% / 0 0 11vw 11vw;
+}
+
+.wide-film {
+  margin-bottom: 10rem;
+  text-align: center;
+}
+
+.wide-film > div:first-child {
+  padding: 0 var(--side);
+}
+
+:is(.wide-film, .horizon) .say {
+  margin-inline: auto !important;
+}
+
+.wide-picture {
+  position: relative;
+  width: 66.67vw;
+  margin: 2.4rem auto 0;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.wide-picture > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wide-photo {
+  margin-top: 2.4rem;
+  overflow: hidden;
+}
+
+.wide-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The phases come out of the dark one after another. */
+.live .wide-photo img {
+  mask: linear-gradient(90deg, #000 45%, transparent 55%) 100% 0 / 220% 100% no-repeat;
+  transition: mask-position 3.2s var(--ease-calm) 0.3s;
+}
+
+.live .wide-photo.in img {
+  mask-position: 0 0;
+}
+
+.half {
+  display: grid;
+  grid-template-columns: 52.3fr 40fr;
+  align-items: center;
+  gap: 2.9vw;
+  margin: 0 var(--side) 7rem;
+}
+
+.half img {
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+
+.half.flip {
+  grid-template-columns: 40fr 52.3fr;
+}
+
+.half.flip img {
+  order: 1;
+}
+
+.points {
+  margin-top: 2rem !important;
+}
+
+.points > div + div {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.points dt,
+.folds summary,
+.pair h3 {
+  font: 500 clamp(1.05rem, 1.3vw, 1.4rem) / 1.35 var(--font-display);
+  font-stretch: var(--wide);
+  letter-spacing: -0.025em;
+}
+
+.points dd,
+.folds p,
+.pair p {
+  margin-top: 0.5rem;
+  color: #a3a5ab;
+  line-height: 1.5;
+}
+
+.light :is(.points dd, .folds p) {
+  color: #5d5f65;
+}
+
+.folds {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 2rem;
+}
+
+.folds details {
+  background: #1a1a1c;
+  border-radius: 4px;
+}
+
+.light .folds details {
+  background: #f0f1f4;
+}
+
+.folds summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.15rem 1.3rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.folds summary::-webkit-details-marker {
+  display: none;
+}
+
+.folds [open] .chevron {
+  rotate: 180deg;
+}
+
+.folds p {
+  margin: 0;
+  padding: 0 1.3rem 1.3rem;
+}
+
+/* Pictures that share one place */
+.tabs {
+  margin-bottom: 10rem;
+  text-align: center;
+}
+
+.tab-panels {
+  display: grid;
+  width: 66.67vw;
+  margin: 2.4rem auto 0;
+}
+
+.tab-panel {
+  margin: 0 0 2rem;
+}
+
+.tab-panel img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+
+.tab-panel figcaption {
+  margin-top: 1rem;
+  color: #a3a5ab;
+}
+
+.light .tab-panel figcaption {
+  color: #5d5f65;
+}
+
+.tab-names {
+  display: none;
+}
+
+/* With the script: one picture at a time, the names between it and its line of text */
+.js .tab-panel {
+  grid-area: 1 / 1;
+  margin: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.6s var(--ease-calm), visibility 0.6s;
+}
+
+.js .tab-panel.on {
+  opacity: 1;
+  visibility: visible;
+}
+
+.js .tab-panel figcaption {
+  margin-top: 5.6rem;
+}
+
+.js .tab-panel strong {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.js .tabs {
+  display: grid;
+  justify-items: center;
+}
+
+.js .tabs > * {
+  grid-column: 1;
+}
+
+.js .tab-panels {
+  grid-row: 2;
+}
+
+.js .tab-names {
+  z-index: 1;
+  grid-row: 2;
+  align-self: start;
+  display: flex;
+  max-width: calc(100vw - 2 * var(--edge));
+  margin-top: calc(66.67vw * 9 / 16 + 3.6rem);
+  padding: 0.25rem;
+  overflow-x: auto;
+  background: #1f1f22;
+  border-radius: 4px;
+}
+
+.light .tab-names {
+  background: #ebecef;
+}
+
+.tab-names button {
+  position: relative;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  overflow: hidden;
+  border-radius: 3px;
+  white-space: nowrap;
+  transition: background-color 0.3s, color 0.3s;
+}
+
+.tab-names [aria-selected="true"] {
+  background: #fff;
+  color: #000;
+}
+
+.light .tab-names [aria-selected="true"] {
+  background: #000;
+  color: #fff;
+}
+
+/* Shows when the next picture comes */
+.running .tab-names [aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--azure);
+  transform-origin: 0 50%;
+  animation: wait 6s linear;
+}
+
+@keyframes wait {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Two pictures side by side */
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.4vw;
+  margin: 0 var(--side) 7rem !important;
+}
+
+.pair-picture {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 960 / 680;
+  margin-bottom: 1.4rem;
+  background: linear-gradient(#121214, #26262a);
+  border-radius: 4px;
+}
+
+.pair-picture img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pair-big {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: end start;
+  padding: 0 0 1.4vw 1.8vw;
+  font: 400 11vw / 1 var(--font-display);
+  font-stretch: var(--wide);
+  letter-spacing: -0.05em;
+}
+
+.pair-picture:has(.pair-big) img {
+  z-index: 1;
+  translate: 17% -9%;
+}
+
+.pair p {
+  max-width: 34rem;
+}
+
+.horizon {
+  padding: 3rem var(--side) 13vw;
+  text-align: center;
+}
+
+.live .whole {
+  height: 160vh;
+}
+
+.rest-of-film {
+  display: none;
+}
+
+.live .rest-of-film {
+  display: block;
+  height: 380vh;
+}
+
+/* Without the film the chapter is an ordinary page. */
+html:not(.live) .chapter .still {
+  display: block;
+  width: min(100%, 70rem);
+  height: auto;
+  margin: 2rem auto 0;
+}
+
+@media (max-width: 860px), (max-aspect-ratio: 1/1) {
+  .highlights {
+    padding: 6.5rem var(--edge) 5rem;
+  }
+  .tile,
+  .tile-dial,
+  .tile-today {
+    grid-column: 1 / -1;
+    height: 56vw;
+    max-height: 24rem;
+  }
+  :is(.tile-moon, .tile-rotor) {
+    grid-column: span 6;
+    height: 50vw;
+  }
+  .tile-time {
+    order: 1;
+  }
+  .readouts {
+    font-size: 1.9rem;
+  }
+  .tile .hero-now {
+    font-size: 3.6rem;
+  }
+  .chapter-lead h2 {
+    font-size: min(13vw, 8rem);
+  }
+  .beat dl {
+    gap: 0.8rem;
+    margin-top: 1.4rem;
+  }
+  .beat dl > div {
+    flex: 1 1 0;
+    width: auto;
+    max-width: 11rem;
+  }
+  .beat dt {
+    font-size: var(--text-label);
+  }
+  .chapter-cover {
+    padding-top: 6rem;
+  }
+  .wide-film {
+    margin-bottom: 6rem;
+  }
+  .wide-picture {
+    width: calc(100vw - 2 * var(--edge));
+    aspect-ratio: 4 / 3;
+  }
+  .half,
+  .half.flip {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.6rem;
+    margin: 0 var(--edge) 5rem;
+  }
+  .half.flip img {
+    order: 0;
+  }
+  .held h2 {
+    font-size: min(13vw, 8rem);
+  }
+  .live .held-inner.middle:has(.split-title) {
+    align-content: start;
+    padding-top: 13vh;
+  }
+  .held .split-title {
+    grid-template-columns: 1fr;
+    gap: 0;
+    font-size: min(12vw, 7.4rem);
+  }
+  .held .split-title span {
+    display: none;
+  }
+  .split-title em {
+    display: block;
+    font-style: normal;
+  }
+  .cover:is(.light, .dark):not(.highlights, .chapter-cover) {
+    padding: 6rem 0 1rem;
+  }
+  .tabs {
+    margin-bottom: 6rem;
+  }
+  .tab-panels {
+    width: calc(100vw - 2 * var(--edge));
+  }
+  .js .tab-names {
+    margin-top: calc((100vw - 2 * var(--edge)) * 9 / 16 + 3.4rem);
+  }
+  .tab-names button {
+    padding: 0 0.8rem;
+    font-size: 0.875rem;
+  }
+  .js .tab-panel figcaption {
+    margin-top: 5.2rem;
+  }
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3rem;
+    margin: 0 var(--edge) 5rem !important;
+  }
+  .pair-big {
+    font-size: 22vw;
+  }
+}

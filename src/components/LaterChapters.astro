@@ -1,0 +1,61 @@
+---
+/** Chapters 2 to 5. The heights of every reel add up to the film it shows; see scroll.ts. */
+import { caseChapter as two, layersChapter as four, movementChapter as three, strapChapter as five } from "../content/sections";
+import { layers, parts, scenes } from "../content/watch";
+import Beat from "./Beat.astro";
+import Tabs from "./Tabs.astro";
+import WideFilm from "./WideFilm.astro";
+const [, , theCase, movement, wrist] = scenes as [unknown, unknown, (typeof scenes)[number], (typeof scenes)[number], (typeof scenes)[number]];
+---
+
+<div class="reel whole" data-tone="film"></div>
+
+<section class="reel chapter bright" id="case" data-scene="case" data-tone="film" aria-label={theCase.label}>
+  <div class="held" style="--tall: 220"><div class="held-inner middle"><h2><span>{theCase.lead}</span> <span>{theCase.rest}</span></h2></div></div>
+  <img class="still" src="/stills/case.webp" alt={theCase.alt} width="1440" height="810" loading="lazy" />
+  <Beat id="turn" words={two.turn} tall={330} up={70} light />
+</section>
+<div class="cover light" data-from="17" data-to="18" data-tone="light">
+  <WideFilm film={two.film} />
+  <Tabs id="case-tabs" tabs={two.tabs} />
+</div>
+
+<section class="reel chapter" id="movement" data-scene="movement" data-tone="film" aria-label={movement.label}>
+  <div class="held" style="--tall: 200">
+    <div class="held-inner middle">
+      <h2 class="split-title" aria-label={three.name}>{three.title.map((side) => <span aria-hidden="true">{side.map((w) => <b>{w}</b>)}</span>)}<em aria-hidden="true">{three.name}</em></h2>
+    </div>
+  </div>
+  <img class="still" src="/stills/movement.webp" alt={movement.alt} width="1440" height="810" loading="lazy" />
+  <Beat id="parts" words={three.parts} tall={480} up={60}><Fragment slot="labels"><ul class="parts">{parts.map((p) => <li data-part={p.node}>{p.label}</li>)}</ul></Fragment></Beat>
+</section>
+<div class="cover dark" data-from="25.2" data-to="26.2" data-tone="dark">
+  <WideFilm film={three.film} />
+  <ul class="pair">
+    {three.cards.map((c) => (
+      <li data-rise>
+        <div class="pair-picture"><img src={`/home/${c.id}.webp`} alt="" width="960" height="680" loading="lazy" />{c.big && <span class="pair-big" aria-hidden="true">{c.big}</span>}</div>
+        <h3>{c.title}</h3><p>{c.text}</p>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<section class="reel chapter" id="layers" data-tone="film" aria-label={four.open.label}>
+  <div class="held" style="--tall: 240">
+    <div class="held-inner top">
+      <h2><span>{four.title[0]}</span> <span>{four.title[1]}</span></h2>
+    </div>
+  </div>
+  <Beat id="open" words={four.open} tall={400} up={60}><Fragment slot="labels"><ul class="parts">{layers.map((p) => <li data-part={p.node}>{p.label}</li>)}</ul></Fragment></Beat>
+</section>
+<!-- Film with no words, while the cloth closes for the next chapter. -->
+<div class="turnover" aria-hidden="true"></div>
+
+<section class="reel chapter" id="wrist" data-scene="wrist" data-tone="film" aria-label={wrist.label}>
+  <div class="held" style="--tall: 190"><div class="held-inner bottom"><h2>{wrist.lead} {wrist.rest}</h2></div></div>
+  <img class="still" src="/stills/wrist.webp" alt={wrist.alt} width="1440" height="810" loading="lazy" />
+  <Beat id="close" words={five.close} tall={460} up={30} light />
+</section>
+<!-- Film with no words, while the watch turns from the buckle to face the visitor. -->
+<div class="turnover" aria-hidden="true"></div>

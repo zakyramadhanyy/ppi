@@ -11,7 +11,7 @@ const here = (href: string) => (path === href ? "page" : href !== "/" && path.st
 ---
 
 <header class="bar" data-over={film ? undefined : "dark"}>
-  <a class="wordmark" href="/"><span class="logo" aria-hidden="true"></span>{company.name}</a>
+  <a class="wordmark" href="/" aria-label={company.name}><span class="logo" aria-hidden="true"></span></a>
   <button class="menu-button" type="button" aria-expanded="false" aria-controls="menu" data-open={watch.menu} data-close={watch.close}>{watch.menu}</button>
   <nav id="menu" aria-label="Main">
     {pages.map(({ href, label }) => (

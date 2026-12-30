@@ -1,0 +1,22 @@
+---
+import { highlights, invite, moment } from "../content/sections";
+---
+
+<section class="cover highlights dark" id="highlights" data-from="1" data-to="2" data-tone="dark" aria-labelledby="highlights-title">
+  <h2 id="highlights-title" data-rise>{highlights.title}</h2>
+  <ul class="tiles">
+    {highlights.tiles.map((t) => (
+      <li class:list={["tile", `tile-${t.id}`, { photo: "photo" in t }]} data-rise><a href={moment(t.scene, t.at)}>
+        <h3>{t.title}</h3>
+        {t.id === "today" ? (
+          <p class="readouts"><span data-read="day"></span><span><span data-read="date"></span> <span data-read="month"></span></span><small><svg viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" /><path /></svg><span data-read="moon"></span></small></p>
+        ) : t.id === "time" ? (
+          <p class="hero-now"><time data-now></time></p>
+          <ul class="tile-cities">{invite.cities.slice(0, 4).map((c) => <li data-zone={c.zone}><span>{c.name}</span><time></time><small hidden></small></li>)}</ul>
+        ) : (
+          <img src={t.photo === "mood" ? `/photos/${t.id}.webp` : `/product/tile-${t.id}.webp`} alt="" width={t.id === "moon" || t.id === "rotor" ? 800 : 1200} height="600" loading="lazy" />
+        )}
+      </a></li>
+    ))}
+  </ul>
+</section>

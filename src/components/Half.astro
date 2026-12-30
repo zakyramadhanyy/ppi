@@ -1,0 +1,21 @@
+---
+/** A picture beside words: one sentence, a list of points, or points that fold away. */
+interface Props {
+  half: { id: string; label?: string; title: string; text?: string; alt: string; photo?: string; points?: readonly { name: string; text: string }[] };
+  fold?: boolean;
+  flip?: boolean;
+}
+const { half: h, fold = false, flip = false } = Astro.props;
+---
+
+<section class:list={["half", { flip }]}>
+  <img src={h.photo ?? `/home/${h.id}.webp`} alt={h.alt} width="1080" height="810" loading="lazy" data-rise />
+  <div data-rise>
+    {h.label && <p class="kicker">{h.label}</p>}
+    <h3>{h.title}</h3>
+    {h.text && <p class="say">{h.text}</p>}
+    {h.points && (fold
+      ? <div class="folds">{h.points.map((p, i) => <details name={h.id} open={i === 0}><summary>{p.name}<svg class="chevron" viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.5 6 6l4.5-4.5" /></svg></summary><p>{p.text}</p></details>)}</div>
+      : <dl class="points">{h.points.map((p) => <div><dt>{p.name}</dt><dd>{p.text}</dd></div>)}</dl>)}
+  </div>
+</section>

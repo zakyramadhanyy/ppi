@@ -19,9 +19,9 @@ export const rig = {
   /** Tilt of the camera in degrees, on wide screens only: a long strap lies along the long side. */
   roll: 0,
   /** Shift of the picture, as a fraction of the viewport. */
-  ox: 0, oy: 0.04,
+  ox: 0.21, oy: 0.01,
   /** The same shift, on tall screens only, where the title stands above the watch. */
-  low: 0,
+  low: -0.41,
   /** How strongly the camera backs away on narrow screens. */
   fit: whole(20).fit,
   // Watch
@@ -29,6 +29,8 @@ export const rig = {
   apart: 0, behind: 0, strap: 0,
   /** Movement: 0 = closed, 1 = its own layers apart. */
   layers: 0,
+  /** 1 = the movement alone, without the watch around it. */
+  alone: 0,
   /** Strap: 0 = both ends lie open, 1 = bent round; then the tail slides in, then the bar closes. */
   wrap: 1, slide: 1, clasp: 1,
   /** Whole turns left before the hands reach local time. */
@@ -47,19 +49,9 @@ export const rig = {
 };
 
 export const view = {
+  /** The construction lines of the first screen. */
   light: 1,
-  glowX: 0, glowY: 100,
-  edge: 0,
-  /** Giant line: 1 = waiting at the right, 0 = centred. */
-  wordX: 1, wordS: 1, /* 1 = giant, 0 = caption */ wordGlow: 0, wordFade: 1,
-  wristGlow: 0, wristY: 0,
-  // Frame, as fractions of the layout unit; `full` stretches it to the viewport
-  frameW: 0.54, frameH: 0.54, full: 0,
-  frameDraw: 0, circle: 0, frameFade: 1,
-  glass: 0, slides: 0, index: 0,
-  measure: 0, labels: 0, layerLabels: 0, guides: 0,
-  /** Shade behind the menu while bright metal fills the screen. */
-  veil: 0,
+  measure: 0, labels: 0, layerLabels: 0,
 };
 
 export type Rig = typeof rig;

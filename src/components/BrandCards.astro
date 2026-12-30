@@ -14,10 +14,10 @@ const shown = brands.filter((b) => b.slug !== except);
   {shown.map((b) => (
     <li data-rise><a class="brand-card" href={`/brands/${b.slug}`}>
       <span class="brand-picture">
-        {b.picture ? <img src={b.picture.src} alt={b.picture.alt} width="1440" height="810" loading="lazy" /> : <span class="blank"><Fill value={null} name="photo" /></span>}
+        {b.card ? <img src={b.card.src} alt={b.card.alt} width="960" height="1200" loading="lazy" /> : <span class="blank"><Fill value={null} name="photo" /></span>}
       </span>
-      <Title>{b.name}</Title>
-      <p class="quiet"><Fill value={b.summary} name="summary" /></p>
+      <Title>{b.shown?.maker ?? b.name}</Title>
+      <p class="quiet"><Fill value={b.shown?.model ?? b.summary} name="summary" /></p>
       <span class="brand-open">{brandWords.open}<i class="arrow" aria-hidden="true">→</i></span>
     </a></li>
   ))}

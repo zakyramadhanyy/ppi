@@ -10,45 +10,33 @@ interface Tone {
   light: number;
   /** Light behind the watch, which follows the cursor. */
   halo: number;
-  /** Blue room. */
-  warm: number;
 }
 
 const TONES: readonly Tone[] = [
-  { at: 0, light: 0, halo: 1, warm: 0 },
-  { at: 0.2, light: 0, halo: 1, warm: 0 },
-  // The window has a lit room of its own.
-  { at: 1.1, light: 0, halo: 0, warm: 1 },
-  { at: 3.4, light: 0, halo: 0, warm: 1 },
-  { at: 4.7, light: 0, halo: 0, warm: 0 },
-  // The camera is still close to the dial while the room turns bright.
-  { at: 12.3, light: 0, halo: 0, warm: 0 },
-  { at: 13.1, light: 1, halo: 0, warm: 0 },
-  // The last close view grows over the page while the room turns dark again.
-  { at: 19.25, light: 1, halo: 0, warm: 0 },
-  { at: 19.75, light: 0, halo: 0, warm: 0 },
-  // Changes behind the closed cloth.
-  { at: 29.9, light: 0, halo: 0, warm: 0 },
-  { at: 30.1, light: 0, halo: 0, warm: 1 },
-  { at: 35.9, light: 0, halo: 0, warm: 1 },
-  { at: 36.8, light: 1, halo: 0, warm: 1 },
-  { at: 99, light: 1, halo: 0, warm: 1 },
+  { at: 0, light: 0, halo: 1 },
+  { at: 1, light: 0, halo: 1 },
+  // Changes under the highlights.
+  { at: 1.5, light: 0, halo: 0 },
+  // Chapter 2: the sun has filled the screen by now.
+  { at: 13.1, light: 0, halo: 0 },
+  { at: 13.35, light: 1, halo: 0 },
+  // Under the close views of the case, and of the layers.
+  { at: 17.2, light: 1, halo: 0 },
+  { at: 17.5, light: 0, halo: 0 },
+  // Behind the closed cloth.
+  { at: 35.6, light: 0, halo: 0 },
+  { at: 35.9, light: 1, halo: 0 },
+  { at: 99, light: 1, halo: 0 },
 ];
+/** The light that rises behind the title of chapter 2, in screens. */
+const SUN = { from: 12.15, to: 13.3 };
+/** The disc of `.sun` in live.css, in parts of the longer side of the screen: its radius, and how far its centre lies below the screen. */
+const DISC = { radius: 1.25, below: 0.3, scale: (sun: number) => 0.35 + sun * 1.05 };
+/** Where on that radius black and white words read equally well. */
+const TURN = 0.78;
 
-const CAPTIONS = [
-  { selector: "[data-scene=opening] .support, .shade, .hero-now, .readouts, .marquee", from: -1, to: 0.05 },
-  { selector: "[data-scene=dial] .support", from: 5.3, to: 6.6 },
-  { selector: "[data-scene=case] .label", from: 12.9, to: 18.7 },
-  { selector: "[data-scene=case] .support", from: 13.6, to: 18.7 },
-  { selector: "[data-scene=movement] .support", from: 20.6, to: 27.9 },
-  { selector: "[data-scene=wrist] .label", from: 30.8, to: 32.8 },
-  { selector: "[data-scene=wrist] .support", from: 31.4, to: 33.8 },
-  { selector: "[data-scene=closing] :is(.label, .support)", from: 37.2, to: 99 },
-] as const;
+const CAPTIONS = [{ selector: "[data-scene=closing] :is(.label, .support)", from: 44.2, to: 99 }] as const;
 const FADE = 0.4;
-
-/** The picture closes to a window on black, rests, and grows to the whole screen. Moments in screens. */
-const WINDOW = { closing: 0.3, closed: 1.35, opening: 1.7, open: 3.2 };
 
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
 const smooth = (x: number) => x * x * (3 - 2 * x);
@@ -56,8 +44,8 @@ const smooth = (x: number) => x * x * (3 - 2 * x);
 export class Backdrop {
   private readonly root = document.documentElement;
   private readonly captions = CAPTIONS.map((c) => ({ ...c, els: [...document.querySelectorAll<HTMLElement>(c.selector)], shown: -1 }));
-  private readonly framed = document.querySelectorAll<HTMLElement>(".ground, canvas.stage");
-  private shape = "none";
+  /** The title the light rises through. */
+  private readonly title = document.querySelector<HTMLElement>("#case .held h2")!;
   private readonly written = new Map<string, string>();
 
   private set(name: string, value: number) {
@@ -67,27 +55,26 @@ export class Backdrop {
     this.root.style.setProperty(name, text);
   }
 
-  /** 0 = whole screen, 1 = window. Ground and watch are cut by the same edge. */
-  private cut(t: number) {
-    const k = smooth(clamp((t - WINDOW.closing) / (WINDOW.closed - WINDOW.closing))) * (1 - smooth(clamp((t - WINDOW.opening) / (WINDOW.open - WINDOW.opening))));
-    let shape = "none";
-    if (k > 0.0005) {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      const [across, down] = w > h ? [0.6, 0.6] : [0.86, 0.46];
-      shape = `inset(${((k * h * (1 - down)) / 2).toFixed(1)}px ${((k * w * (1 - across)) / 2).toFixed(1)}px round ${(Math.min(1, k * 5) * 20).toFixed(1)}px)`;
-    }
-    if (shape === this.shape) return;
-    this.shape = shape;
-    for (const el of this.framed) el.style.clipPath = shape;
+  /** Letters turn black where the light has passed them, along the edge of the disc. */
+  private ink(sun: number) {
+    const box = this.title.getBoundingClientRect();
+    const side = Math.max(window.innerWidth, window.innerHeight);
+    const { style } = this.title;
+    style.setProperty("--x", `${(window.innerWidth / 2 - box.left).toFixed(1)}px`);
+    style.setProperty("--y", `${(window.innerHeight + DISC.below * side - box.top).toFixed(1)}px`);
+    style.setProperty("--r", `${sun === 0 ? 0 : (DISC.radius * DISC.scale(sun) * TURN * side).toFixed(1)}px`);
   }
 
-  update(t: number, pointer: Pointer) {
-    this.cut(t);
+  update(t: number, pointer: Pointer, side: number) {
+    this.set("--bar", clamp(t / 0.12));
     if (t < 1.2) {
+      this.set("--hx", window.innerWidth > window.innerHeight ? side : 0);
       this.set("--gx", pointer.x * pointer.strength);
       this.set("--gy", -pointer.y * pointer.strength);
     }
+    const sun = clamp((t - SUN.from) / (SUN.to - SUN.from)) ** 1.6;
+    this.set("--sun", t > 13.4 ? 0 : sun);
+    if (t > 11 && t < 15) this.ink(sun);
     const i = Math.max(1, TONES.findIndex((tone) => tone.at > t));
     const a = TONES[i - 1]!;
     const b = TONES[i]!;
@@ -97,7 +84,6 @@ export class Backdrop {
     // Words change colour where dark and light text read equally well, never grey on grey.
     this.set("--ink-share", smooth(clamp((light - 0.455) / 0.03)));
     this.set("--halo", a.halo + (b.halo - a.halo) * k);
-    this.set("--warm", a.warm + (b.warm - a.warm) * k);
 
     for (const c of this.captions) {
       const shown = Math.round(1000 * Math.min(clamp((t - c.from) / FADE), clamp((c.to + FADE - t) / FADE))) / 1000;

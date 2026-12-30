@@ -1,54 +1,40 @@
 ---
 import BrandCards from "../components/BrandCards.astro";
 import Closing from "../components/Closing.astro";
-import Fill from "../components/Fill.astro";
-import Gallery from "../components/Gallery.astro";
-import HeroFoot from "../components/HeroFoot.astro";
+import DialChapter from "../components/DialChapter.astro";
+import Hero from "../components/Hero.astro";
+import Highlights from "../components/Highlights.astro";
 import Invite from "../components/Invite.astro";
+import LaterChapters from "../components/LaterChapters.astro";
+import Parts from "../components/Parts.astro";
 import Scene from "../components/Scene.astro";
-import ServiceList from "../components/ServiceList.astro";
-import Words from "../components/Words.astro";
-import { about, brandWords, services } from "../content/company";
-import { layers, parts, SCREENS, watch } from "../content/watch";
+import Specs from "../components/Specs.astro";
+import { brandWords } from "../content/company";
+import { partCards } from "../content/sections";
+import { watch } from "../content/watch";
+import "../styles/chapters.css";
 import Page from "../layouts/Page.astro";
 ---
 
 <Page film>
-  <div class="ground" aria-hidden="true"><i class="halo"></i><i class="warm"></i><i class="paper"></i></div>
-  <main data-film style={`--screens: ${SCREENS}`}>
-    <Scene id="opening" level="h1"><HeroFoot slot="overlay" /></Scene>
-    <Scene id="dial"><time class="clock"></time><p class="almanac"><time></time><span></span></p></Scene>
-    <Scene id="case"><Gallery /></Scene>
-    <Scene id="movement">
-      <ul class="parts" slot="overlay">{[...parts, ...layers].map((p) => <li data-part={p.node}>{p.label}</li>)}</ul>
-    </Scene>
-    <Scene id="wrist" />
+  <div class="ground" aria-hidden="true"><i class="halo"></i><i class="sun"></i><i class="paper"></i></div>
+  <main data-film>
+    <Hero />
+    <Highlights />
+    <DialChapter />
+    <LaterChapters />
     <Scene id="closing"><Closing /></Scene>
+    <div class="rest-of-film" data-tone="film" aria-hidden="true"></div>
   </main>
-  <section class="home-brands block dark" data-tone="dark" aria-labelledby="home-brands">
+  {partCards.show && <Parts />}
+  <section class="home-brands block on-white" data-tone="light" aria-labelledby="home-brands">
     <div class="head-row" data-rise>
       <h2 id="home-brands">{brandWords.title}</h2>
       <a class="ghost" href="/brands">{brandWords.all}<i class="arrow" aria-hidden="true">→</i></a>
     </div>
     <BrandCards />
   </section>
-  <Words />
-  <section class="about block" data-tone="light" aria-labelledby="home-about">
-    <div class="split">
-      <h2 class="eyebrow quiet" id="home-about" data-rise>{about.teaser.label}</h2>
-      <div data-rise>
-        <p class="large"><Fill value={about.intro} name="company introduction" /></p>
-        <a class="ghost" href="/about">{about.teaser.link}<i class="arrow" aria-hidden="true">→</i></a>
-      </div>
-    </div>
-  </section>
-  <section class="home-services block dark" data-tone="dark" aria-labelledby="home-services">
-    <div class="head-row" data-rise>
-      <h2 id="home-services">{services.title}</h2>
-      <a class="ghost" href="/services">{services.link}<i class="arrow" aria-hidden="true">→</i></a>
-    </div>
-    <ServiceList />
-  </section>
+  <Specs />
   <Invite />
   <Fragment slot="stage">
     <canvas class="stage" aria-hidden="true"></canvas>

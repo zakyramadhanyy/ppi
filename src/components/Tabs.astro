@@ -1,0 +1,19 @@
+---
+interface Props { id: string; tabs: { title: string; items: readonly { id: string; name: string; text: string; photo?: string }[] } }
+const { id, tabs } = Astro.props;
+---
+
+<section class="tabs" id={id} aria-labelledby={`${id}-title`}>
+  <h3 id={`${id}-title`} data-rise>{tabs.title}</h3>
+  <div class="tab-panels" data-rise>
+    {tabs.items.map((t, i) => (
+      <figure class:list={["tab-panel", { on: i === 0 }]} role="tabpanel" id={`${id}-${i}`} aria-labelledby={`${id}-name-${i}`}>
+        <img src={`/${t.photo ? `photos/${t.photo}` : `home/${t.id}`}.webp`} alt="" width="1280" height="720" loading="lazy" />
+        <figcaption><strong>{t.name}. </strong>{t.text}</figcaption>
+      </figure>
+    ))}
+  </div>
+  <div class="tab-names" role="tablist" aria-labelledby={`${id}-title`}>
+    {tabs.items.map((t, i) => <button type="button" role="tab" id={`${id}-name-${i}`} aria-controls={`${id}-${i}`} aria-selected={i === 0 ? "true" : "false"}>{t.name}</button>)}
+  </div>
+</section>

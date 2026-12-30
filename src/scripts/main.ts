@@ -1,10 +1,16 @@
 import { startReading } from "./reading";
 import { startMenu } from "./menu";
+import { startTabs } from "./tabs";
+import { startToday } from "./today";
+import { raiseTitle } from "./title";
 
 const root = document.documentElement;
 
 startMenu();
 startReading();
+startToday();
+startTabs();
+raiseTitle();
 
 /** Back to the plain page: same words, still pictures. */
 export function rest() {

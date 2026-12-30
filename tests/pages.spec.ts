@@ -14,7 +14,10 @@ for (const path of paths) {
     await expect(page.locator(".bar .trigger[aria-current]")).toHaveCount(1);
     const links = await page.locator("a[href^='/']").evaluateAll((all) => [...new Set(all.map((a) => (a as HTMLAnchorElement).href.split("#")[0]!))]);
     for (const link of links) expect((await request.get(link)).status(), link).toBe(200);
-    expect(await (await request.get(path)).text()).not.toMatch(/patek|cubitus|calatrava|lusion|oryzo/i);
+    // The maker named on a brand card is wanted by the owner; every other borrowed name is still refused.
+    let html = await (await request.get(path)).text();
+    for (const b of brands) if (b.shown) html = html.replaceAll(b.shown.maker, "");
+    expect(html).not.toMatch(/patek|cubitus|calatrava|lusion|oryzo/i);
     for (const width of [360, 820, 1920]) {
       await page.setViewportSize({ width, height: 800 });
       await page.waitForTimeout(120);
@@ -55,7 +58,7 @@ test.describe("without JavaScript", () => {
     await page.goto("/about");
     for (const p of pages) await expect(page.locator(".bar").getByRole("link", { name: p.label })).toBeVisible();
     await page.goto("/brands/brand-1");
-    await expect(page.getByRole("heading", { name: "Why the rotor swings" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "What there is to see" })).toBeVisible();
     await page.goto("/contact");
     await expect(page.getByRole("button", { name: contact.form.send })).toBeDisabled();
   });

@@ -1,20 +1,24 @@
 ---
-import { brands, company, contact, footerWords as words, pages } from "../content/company";
+import { brands, brandWords, company, contact, footerWords as words, pages } from "../content/company";
+import { moment } from "../content/sections";
+import { chapters } from "../content/watch";
 import Fill from "./Fill.astro";
 ---
 
 <footer class="foot dark" data-tone="dark">
   <div class="foot-top">
     <div>
-      <p class="foot-line"><span class="foot-name"><span class="logo" aria-hidden="true"></span>{company.name}</span></p>
+      <p class="foot-line"><span class="foot-name"><span class="logo" role="img" aria-label={company.name}></span></span></p>
       <p class="quiet"><Fill value={company.tagline} name="tagline" /></p>
     </div>
     <nav class="foot-links" aria-label="Footer">
       <div><p class="quiet">{words.sitemap}</p><ul>{pages.map((p) => <li><a href={p.href}>{p.label}</a></li>)}</ul></div>
       <div><p class="quiet">{words.brands}</p><ul>{brands.map((b) => <li><a href={`/brands/${b.slug}`}>{b.name}</a></li>)}</ul></div>
+      <div><p class="quiet">{words.watch}</p><ul>
+        {chapters.map((c) => <li><a href={moment(c.scene, c.at)}>{c.label}</a></li>)}
+        <li><a href="/#specs">{brandWords.specs}</a></li>
+      </ul></div>
       <div><p class="quiet">{words.contact}</p><ul>{contact.details.filter((d) => d.id !== "hours").map((d) => <li class="foot-fact">{d.href ? <a href={d.href}>{d.value}</a> : <Fill value={d.value} name={d.id} />}</li>)}</ul></div>
     </nav>
   </div>
-  <div class="foot-base"><span class="quiet">{words.text}</span><a href="#top">{words.top} ↑</a></div>
-  <p class="foot-mark" aria-hidden="true"><span style={`font-size: ${Math.min(18, 105 / company.name.length).toFixed(1)}vw`}>{company.name}</span></p>
 </footer>
